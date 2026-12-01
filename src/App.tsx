@@ -733,19 +733,13 @@ const handleSendChatMessage = async (e: React.FormEvent) => {
     const senderRole = (typeof authForm !== 'undefined' && authForm?.role) ? authForm.role : '작업자';
     const senderLocation = (typeof authForm !== 'undefined' && authForm?.location) ? authForm.location : '지점';
 
-    await addDoc(collection(db, "chat_messages"), {
-      sender: `${senderLocation} ${senderName}`,
-      await addDoc(collection(db, "chat_messages"), {
+await addDoc(collection(db, "chat_messages"), {
         sender: `${senderLocation} ${senderName}`,
         senderDeviceId: localStorage.getItem('hitec_device_id') || '',
         role: senderRole,
         text: chatInput.trim(),
         createdAt: Date.now()
       });
-      role: senderRole,
-      text: chatInput.trim(),
-      createdAt: Date.now()
-    });
     setChatInput("");
   } catch (err) {
     console.error("톡 전송 에러:", err);
