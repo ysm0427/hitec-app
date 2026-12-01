@@ -512,20 +512,40 @@ export default function App() {
     setIsApproving(false);
     setShowApprovalSuccess(true); 
   };
-// 💬 실시간 채팅 메시지 동기화 (무한 루프 방지 최적화)
+// 💬 실시간 채팅 메시지 동기화 및 안 읽은 뱃지(내 마지막 확인 시간 기준) 정확 계산
   useEffect(() => {
     const q = collection(db, "chat_messages");
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const msgs = snapshot.docs.map(docItem => ({ id: docItem.id, ...docItem.data() })).sort((a: any, b: any) => Number(a.createdAt || a.timestamp || 0) - Number(b.createdAt || b.timestamp || 0));
-      setChatMessages(prev => {
-        if (!isChatOpen && msgs.length > prev.length) {
-          setUnreadChatCount(c => c + (msgs.length - prev.length));
+      const msgs = snapshot.docs
+        .map((docItem) => ({ id: docItem.id, ...docItem.data() }))
+        .sort((a: any, b: any) => Number(a.createdAt || a.timestamp || 0) - Number(b.createdAt || b.timestamp || 0));
+
+      setChatMessages(msgs);
+
+      if (isChatOpen) {
+        localStorage.setItem("hitec_last_read_chat_time", String(Date.now()));
+        setUnreadChatCount(0);
+      } else {
+        let lastRead = Number(localStorage.getItem("hitec_last_read_chat_time") || 0);
+        if (!lastRead) {
+          lastRead = Date.now();
+          localStorage.setItem("hitec_last_read_chat_time", String(lastRead));
         }
-        return msgs;
-      });
+
+        const myDeviceId = localStorage.getItem("hitec_device_id");
+        const unreadMsgs = msgs.filter((m: any) => {
+          const msgTime = Number(m.createdAt || m.timestamp || 0);
+          const isMyMsg =
+            (m.senderDeviceId && m.senderDeviceId === myDeviceId) ||
+            (authForm?.name && m.sender?.includes(authForm.name));
+          return msgTime > lastRead && !isMyMsg;
+        });
+
+        setUnreadChatCount(unreadMsgs.length);
+      }
     });
     return () => unsubscribe();
-  }, [isChatOpen]);
+  }, [isChatOpen, authForm?.name]);
 // 🚀 [자동 로그인 체크] 로컬 저장소에 프로필이 있으면 자동 승인 및 서버 등록
   useEffect(() => {
     const savedAuth = localStorage.getItem('hitec_saved_auth_profile');
@@ -1534,9 +1554,20 @@ const handleCreatePost = async (e: React.FormEvent) => {
 
           {/* 우측 유틸리티 버튼 그룹 (크기 및 배열 완벽 정렬) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:flex items-center gap-2 w-full md:w-auto">
-            <button onClick={() => setIsChatOpen(true)} className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors">
-              💬 톡방 <span className="bg-white/20 px-1.5 py-0.5 rounded-full text-[10px]">7</span>
-            </button>
+           <button
+                onClick={() => {
+                  setIsChatOpen(true);
+                  setUnreadChatCount(0);
+                  localStorage.setItem("hitec_last_read_chat_time", String(Date.now()));
+                }}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors"
+              >
+                💬 톡방 {unreadChatCount > 0 && (
+                  <span className="bg-red-500 text-white px-1.5 py-0.5 rounded-full text-[10px] font-black">
+                    {unreadChatCount}
+                  </span>
+                )}
+              </button>
             <button onClick={() => setIsUsersModalOpen(true)} className="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-700 shadow transition-colors">
               👥 작업자 <span className="bg-indigo-500 px-1.5 py-0.5 rounded-full text-[10px]">{authorizedUsers.length}</span>
             </button>
