@@ -466,6 +466,7 @@ export default function App() {
 
   // 💬 실시간 톡방 관련 상태 (최상단으로 이동)
   const [chatMessages, setChatMessages] = useState<any[]>([]);
+  const [selectedChatIds, setSelectedChatIds] = useState<string[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -3723,7 +3724,42 @@ if (masterKey === "7777") {
           <div className="bg-white w-full sm:w-[400px] h-full shadow-2xl flex flex-col slide-in-from-right-full duration-300">
             <div className="p-4 bg-blue-600 flex justify-between items-center text-white shrink-0">
               <h3 className="font-bold flex items-center gap-2"><MessageSquare size={18}/> 현장 실시간 톡방</h3>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
+                {selectedChatIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const myDeviceId = localStorage.getItem('hitec_device_id');
+                      const selectedMsgs = chatMessages.filter((m: any) => selectedChatIds.includes(String(m.id)));
+                      const hasOthersMsg = selectedMsgs.some((m: any) => {
+                        const isMyMsg = (m.senderDeviceId && m.senderDeviceId === myDeviceId) || (authForm?.name && m.sender?.includes(authForm.name));
+                        return !isMyMsg;
+                      });
+
+                      if (hasOthersMsg) {
+                        const pw = prompt(`⛔ [관리자 권한 요청]\n다른 작업자의 글이 포함되어 있습니다.\n선택한 ${selectedChatIds.length}개 메시지를 영구 삭제하려면 관리자 코드를 입력하세요:`);
+                        if (pw !== "7777") {
+                          if (pw !== null) alert("🚫 관리자 코드가 일치하지 않습니다.");
+                          return;
+                        }
+                      } else {
+                        if (!window.confirm(`선택한 ${selectedChatIds.length}개의 내 메시지를 영구 삭제하시겠습니까?`)) return;
+                      }
+
+                      try {
+                        await Promise.all(selectedChatIds.map((id) => deleteDoc(doc(db, "chat_messages", String(id)))));
+                        setChatMessages((prev: any[]) => prev.filter((item: any) => !selectedChatIds.includes(String(item.id))));
+                        setSelectedChatIds([]);
+                      } catch (err) {
+                        console.error("선택 삭제 에러:", err);
+                        alert("선택 삭제 중 오류가 발생했습니다.");
+                      }
+                    }}
+                    className="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2 py-1 rounded-lg transition-colors shadow-sm"
+                  >
+                    ☑️ 선택삭제({selectedChatIds.length})
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={async () => {
@@ -3737,18 +3773,38 @@ if (masterKey === "7777") {
                       const snap = await getDocs(collection(db, "chat_messages"));
                       await Promise.all(snap.docs.map((d) => deleteDoc(doc(db, "chat_messages", d.id))));
                       setChatMessages([]);
+                      setSelectedChatIds([]);
                     } catch (err) {
                       console.error("전체 삭제 에러:", err);
                       alert("전체 삭제 중 오류가 발생했습니다.");
                     }
                   }}
-                  className="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition-colors"
+                  className="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-lg transition-colors"
                 >
                   🗑️ 전체삭제
                 </button>
-                <button type="button" onClick={() => setIsChatOpen(false)} className="hover:bg-blue-700 p-1.5 rounded-full transition-colors"><X size={16}/></button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsChatOpen(false);
+                    setSelectedChatIds([]);
+                  }}
+                  className="hover:bg-blue-700 p-1.5 rounded-full transition-colors"
+                >
+                  <X size={16}/>
+                </button>
               </div>
             </div>
+
+            {selectedChatIds.length > 0 && (
+              <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 flex justify-between items-center text-xs text-amber-800 font-bold">
+                <span>📌 {selectedChatIds.length}개 선택됨 (본인 글 즉시 삭제 / 타인 글 관리자 인증)</span>
+                <button type="button" onClick={() => setSelectedChatIds([])} className="underline text-amber-700 hover:text-amber-900">
+                  선택 해제
+                </button>
+              </div>
+            )}
+
             <div className="flex-1 overflow-y-auto p-4 bg-slate-50 flex flex-col gap-3 custom-scrollbar">
               {chatMessages.length === 0 && (
                 <div className="flex items-center justify-center h-full text-slate-400 font-bold text-sm text-center">
@@ -3757,6 +3813,8 @@ if (masterKey === "7777") {
               )}
               {chatMessages.map((msg: any) => {
                 const isMe = authForm?.name && msg.sender?.includes(authForm.name);
+                const msgIdStr = String(msg.id);
+                const isChecked = selectedChatIds.includes(msgIdStr);
                 const rawTime = msg.createdAt || msg.timestamp || msg.time || msg.date || (!isNaN(Number(msg.id)) && Number(msg.id) > 1000000000000 ? Number(msg.id) : Date.now());
                 const d = new Date(rawTime);
                 const timeString =
@@ -3774,7 +3832,20 @@ if (masterKey === "7777") {
                       <span className="text-[9px] text-slate-400 font-medium">{timeString}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <div className={`p-3 rounded-xl shadow-sm text-sm font-bold ${isMe ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'}`}>
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => {
+                          setSelectedChatIds((prev) =>
+                            prev.includes(msgIdStr)
+                              ? prev.filter((id) => id !== msgIdStr)
+                              : [...prev, msgIdStr]
+                          );
+                        }}
+                        className="w-4 h-4 accent-amber-500 cursor-pointer shrink-0"
+                        title="선택 삭제용 체크박스"
+                      />
+                      <div className={`p-3 rounded-xl shadow-sm text-sm font-bold ${isChecked ? 'ring-2 ring-amber-400 ' : ''}${isMe ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'}`}>
                         {msg.text}
                       </div>
                       <button
@@ -3792,15 +3863,16 @@ if (masterKey === "7777") {
                             if (!window.confirm("이 메시지를 영구 삭제하시겠습니까?")) return;
                           }
                           try {
-                            await deleteDoc(doc(db, "chat_messages", String(msg.id)));
-                            setChatMessages((prev: any[]) => prev.filter((item: any) => item.id !== msg.id));
+                            await deleteDoc(doc(db, "chat_messages", msgIdStr));
+                            setChatMessages((prev: any[]) => prev.filter((item: any) => String(item.id) !== msgIdStr));
+                            setSelectedChatIds((prev) => prev.filter((id) => id !== msgIdStr));
                           } catch (err) {
                             console.error("메시지 삭제 에러:", err);
                             alert("삭제 중 오류가 발생했습니다.");
                           }
                         }}
                         className="text-slate-400 hover:text-red-500 text-xs px-1 transition-colors"
-                        title="메시지 삭제"
+                        title="개별 즉시 삭제"
                       >
                         🗑️
                       </button>
