@@ -535,9 +535,9 @@ export default function App() {
         const myDeviceId = localStorage.getItem("hitec_device_id");
         const unreadMsgs = msgs.filter((m: any) => {
           const msgTime = Number(m.createdAt || m.timestamp || 0);
-          const isMyMsg =
-            (m.senderDeviceId && m.senderDeviceId === myDeviceId) ||
-            (authForm?.name && m.sender?.includes(authForm.name));
+          const isMyMsg = m.senderDeviceId
+            ? m.senderDeviceId === myDeviceId
+            : (authForm?.name && m.sender?.includes(authForm.name));
           return msgTime > lastRead && !isMyMsg;
         });
 
@@ -735,6 +735,13 @@ const handleSendChatMessage = async (e: React.FormEvent) => {
 
     await addDoc(collection(db, "chat_messages"), {
       sender: `${senderLocation} ${senderName}`,
+      await addDoc(collection(db, "chat_messages"), {
+        sender: `${senderLocation} ${senderName}`,
+        senderDeviceId: localStorage.getItem('hitec_device_id') || '',
+        role: senderRole,
+        text: chatInput.trim(),
+        createdAt: Date.now()
+      });
       role: senderRole,
       text: chatInput.trim(),
       createdAt: Date.now()
