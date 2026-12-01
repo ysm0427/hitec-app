@@ -541,7 +541,20 @@ export default function App() {
           return msgTime > lastRead && !isMyMsg;
         });
 
-        setUnreadChatCount(unreadMsgs.length);
+setUnreadChatCount((prevCount: number) => {
+          if (unreadMsgs.length > prevCount) {
+            playChatNotificationSound();
+          }
+          return unreadMsgs.length;
+        });
+
+        if ("setAppBadge" in navigator) {
+          if (unreadMsgs.length > 0) {
+            (navigator as any).setAppBadge(unreadMsgs.length).catch(() => {});
+          } else {
+            (navigator as any).clearAppBadge().catch(() => {});
+          }
+        }
       }
     });
     return () => unsubscribe();
@@ -722,7 +735,31 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
   });
   return () => unsubscribe();
 }, []);
-
+// 🔔 새 톡방 메시지 수신 알림음 (기기 미디어 볼륨 연동)
+const playChatNotificationSound = () => {
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const playTone = (freq: number, startTime: number, duration: number) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.3, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+    };
+    const now = ctx.currentTime;
+    playTone(880, now, 0.15);        // 첫 번째 음 (라)
+    playTone(1174.66, now + 0.12, 0.25); // 두 번째 음 (레)
+  } catch (e) {
+    console.log("알림음 재생 대기(사용자 터치 필요):", e);
+  }
+};
   // 💬 메시지 전송 함수 (안전장치 적용)
 const handleSendChatMessage = async (e: React.FormEvent) => {
   e.preventDefault();
@@ -1560,6 +1597,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
                   setIsChatOpen(true);
                   setUnreadChatCount(0);
                   localStorage.setItem("hitec_last_read_chat_time", String(Date.now()));
+                  if ("clearAppBadge" in navigator) { (navigator as any).clearAppBadge().catch(() => {}); }
                 }}
                 className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors"
               >
