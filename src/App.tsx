@@ -3727,14 +3727,15 @@ if (masterKey === "7777") {
                 <button
                   type="button"
                   onClick={async () => {
-                    const pw = prompt("⛔ [관리자 전체 삭제]\n톡방의 모든 대화 내용을 삭제하려면 관리자 코드를 입력하세요:");
+                    const pw = prompt("⛔ [관리자 전체 삭제]\n톡방의 모든 대화 내용을 영구 삭제하려면 관리자 코드를 입력하세요:");
                     if (pw !== "7777") {
                       if (pw !== null) alert("🚫 관리자 코드가 일치하지 않습니다.");
                       return;
                     }
-                    if (!window.confirm("정말 톡방의 모든 메시지를 전체 삭제하시겠습니까?")) return;
+                    if (!window.confirm("정말 톡방의 모든 메시지를 영구 삭제하시겠습니까?")) return;
                     try {
-                      await setDoc(doc(db, "chats", "main_room"), { messages: [] }, { merge: true });
+                      const snap = await getDocs(collection(db, "chat_messages"));
+                      await Promise.all(snap.docs.map((d) => deleteDoc(doc(db, "chat_messages", d.id))));
                       setChatMessages([]);
                     } catch (err) {
                       console.error("전체 삭제 에러:", err);
@@ -3755,7 +3756,7 @@ if (masterKey === "7777") {
                 </div>
               )}
               {chatMessages.map((msg: any) => {
-                const isMe = msg.sender?.includes(authForm.name);
+                const isMe = authForm?.name && msg.sender?.includes(authForm.name);
                 const rawTime = msg.createdAt || msg.timestamp || msg.time || msg.date || (!isNaN(Number(msg.id)) && Number(msg.id) > 1000000000000 ? Number(msg.id) : Date.now());
                 const d = new Date(rawTime);
                 const timeString =
@@ -3780,20 +3781,19 @@ if (masterKey === "7777") {
                         type="button"
                         onClick={async () => {
                           const myDeviceId = localStorage.getItem('hitec_device_id');
-                          const isMyMsg = msg.senderDeviceId === myDeviceId || (authForm?.name && msg.sender?.includes(authForm.name));
+                          const isMyMsg = (msg.senderDeviceId && msg.senderDeviceId === myDeviceId) || (authForm?.name && msg.sender?.includes(authForm.name));
                           if (!isMyMsg) {
-                            const pw = prompt("⛔ [관리자 권한 요청]\n다른 작업자의 메시지입니다. 삭제하려면 관리자 코드를 입력하세요:");
+                            const pw = prompt("⛔ [관리자 권한 요청]\n다른 작업자의 메시지입니다. 영구 삭제하려면 관리자 코드를 입력하세요:");
                             if (pw !== "7777") {
                               if (pw !== null) alert("🚫 관리자 코드가 일치하지 않습니다.");
                               return;
                             }
                           } else {
-                            if (!window.confirm("이 메시지를 삭제하시겠습니까?")) return;
+                            if (!window.confirm("이 메시지를 영구 삭제하시겠습니까?")) return;
                           }
                           try {
-                            const updatedMessages = chatMessages.filter((item: any) => item.id !== msg.id);
-                            await setDoc(doc(db, "chats", "main_room"), { messages: updatedMessages }, { merge: true });
-                            setChatMessages(updatedMessages);
+                            await deleteDoc(doc(db, "chat_messages", String(msg.id)));
+                            setChatMessages((prev: any[]) => prev.filter((item: any) => item.id !== msg.id));
                           } catch (err) {
                             console.error("메시지 삭제 에러:", err);
                             alert("삭제 중 오류가 발생했습니다.");
