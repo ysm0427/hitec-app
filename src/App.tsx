@@ -340,8 +340,8 @@ export const getCachedTexture = (type: string, faceColor: string, flopColor: str
 
 export const getBadgeClass = (title: string) => {
   if(title.includes("특성") || title.includes("분말") || title.includes("캔디") || title.includes("배합")) return "bg-teal-50 text-teal-700 border-teal-300 shadow-sm";
-  if(title.includes("용도") || title.includes("컬러") || title.includes("확인")) return "bg-indigo-50 text-indigo-700 border-indigo-300 shadow-sm";
-  if(title.includes("외관")) return "bg-blue-50 text-blue-700 border-blue-300 shadow-sm";
+  if(title.includes("용도") || title.includes("컬러") || title.includes("확인")) return "bg-red-50 text-red-700 border-red-300 shadow-sm";
+  if(title.includes("외관")) return "bg-red-50 text-red-700 border-red-300 shadow-sm";
   if(title.includes("비교") || title.includes("유동성") || title.includes("원리")) return "bg-yellow-100 text-yellow-800 border-yellow-400 shadow-md font-black";
   if(title.includes("경고") || title.includes("주의") || title.includes("한계") || title.includes("철칙")) return "bg-red-50 text-red-700 border-red-300 shadow-sm font-black";
   return "bg-slate-50 text-slate-700 border-slate-300 shadow-sm";
@@ -1465,7 +1465,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
               <div className="bg-white rounded-2xl w-[500px] max-w-full shadow-2xl flex flex-col overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95">
                   {!showApprovalSuccess ? (
                       <div className="p-4 flex flex-col items-center justify-center mt-6 relative">
-                          <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg mb-4">
+                          <div className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center shadow-lg mb-4">
                               <Lock size={32} className="text-white"/>
                           </div>
                           <h2 className="text-2xl font-black text-slate-800 mb-2">조색 Pro 접근 승인</h2>
@@ -1476,26 +1476,26 @@ const handleCreatePost = async (e: React.FormEvent) => {
                       <div className="grid grid-cols-2 gap-3">
                           <div>
                               <label className="text-xs font-bold text-slate-600 mb-1 flex items-center gap-1"><Briefcase size={12}/> 소속 그룹 (상호명)</label>
-                              <input type="text" value={authForm.company} onChange={e => setAuthForm({...authForm, company: e.target.value})} placeholder="예: Maserati" className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold focus:outline-none focus:border-blue-500"/>
+                              <input type="text" value={authForm.company} onChange={e => setAuthForm({...authForm, company: e.target.value})} placeholder="예: Maserati" className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold focus:outline-none focus:border-red-500"/>
                           </div>
                           <div>
                               <label className="text-xs font-bold text-slate-600 mb-1 flex items-center gap-1"><MapPin size={12}/> 지점 위치</label>
-                              <input type="text" value={authForm.location} onChange={e => setAuthForm({...authForm, location: e.target.value})} placeholder="예: 서울 강남점" className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold focus:outline-none focus:border-blue-500"/>
+                              <input type="text" value={authForm.location} onChange={e => setAuthForm({...authForm, location: e.target.value})} placeholder="예: 서울 강남점" className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold focus:outline-none focus:border-red-500"/>
                           </div>
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                           <div>
                               <label className="text-xs font-bold text-slate-600 mb-1 flex items-center gap-1"><UserCheck size={12}/> 작업자 이름</label>
-                              <input type="text" value={authForm.name} onChange={e => setAuthForm({...authForm, name: e.target.value})} placeholder="예: 홍길동" className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold focus:outline-none focus:border-blue-500"/>
+                              <input type="text" value={authForm.name} onChange={e => setAuthForm({...authForm, name: e.target.value})} placeholder="예: 홍길동" className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold focus:outline-none focus:border-red-500"/>
                           </div>
                           <div>
                               <label className="text-xs font-bold text-slate-600 mb-1 flex items-center gap-1"><Users size={12}/> 연령(나이)</label>
-                              <input type="text" inputMode="numeric" pattern="[0-9]*" value={authForm.age} onChange={e => setAuthForm({...authForm, age: e.target.value.replace(/[^0-9]/g, '')})} placeholder="예: 35" className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold focus:outline-none focus:border-blue-500"/>
+                              <input type="text" inputMode="numeric" pattern="[0-9]*" value={authForm.age} onChange={e => setAuthForm({...authForm, age: e.target.value.replace(/[^0-9]/g, '')})} placeholder="예: 35" className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold focus:outline-none focus:border-red-500"/>
                           </div>
                       </div>
                       <div>
                           <label className="text-xs font-bold text-slate-600 mb-1 block">현 직책</label>
-                          <select value={authForm.role} onChange={e => setAuthForm({...authForm, role: e.target.value})} className="w-full border border-slate-300 p-2.5 rounded-lg text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold">
+                          <select value={authForm.role} onChange={e => setAuthForm({...authForm, role: e.target.value})} className="w-full border border-slate-300 p-2.5 rounded-lg text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-red-500 font-bold">
     <option value="사원/주임">사원 / 주임</option>
     <option value="대리">대리</option>
     <option value="과장">과장</option>
@@ -1519,13 +1519,13 @@ const handleCreatePost = async (e: React.FormEvent) => {
         reader.readAsDataURL(file);
       }
     }}
-    className="w-full border border-slate-300 p-2 rounded-lg text-xs text-slate-700 bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+    className="w-full border border-slate-300 p-2 rounded-lg text-xs text-slate-700 bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer"
   />
 </div>
                       {isApproving && (
-                          <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex flex-col items-center justify-center gap-2">
-                              <Loader2 className="animate-spin text-blue-600" size={24}/>
-                              <span className="text-xs font-bold text-blue-700">{approvalMessage}</span>
+                          <div className="bg-red-50 border border-red-100 rounded-xl p-4 flex flex-col items-center justify-center gap-2">
+                              <Loader2 className="animate-spin text-red-600" size={24}/>
+                              <span className="text-xs font-bold text-red-700">{approvalMessage}</span>
                           </div>
                       )}
                       {showApprovalSuccess && (
@@ -1562,29 +1562,28 @@ const handleCreatePost = async (e: React.FormEvent) => {
         `}</style>
       )}
 
-      <header className="bg-slate-900 border-b border-slate-800 px-4 py-3 shadow-md">
-        {/* 🌟 [1단 영역] 타이틀 변경 (yun sung man Guide) 및 헥커/글라슈리트 브랜드 전환 게이트 */}
+      <header className="bg-red-900 border-b border-red-800 px-4 py-3 shadow-md">
+        {/* 🌟 [1단 영역] 스피스헥커 타이틀 및 브랜드 전환 게이트 */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-3">
 
           {/* 좌측 로고 및 브랜드 타이틀 */}
           <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start flex-wrap">
             <div className="flex items-center gap-2">
               <span className="text-white font-black text-base tracking-tight flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                yun sung man Guide
+                <span className="w-2.5 h-2.5 rounded-full bg-red-400 animate-pulse"></span>
+                Spies Hecker Pro
               </span>
             </div>
             {/* 브랜드 간 전환 게이트 및 나이트 모드 버튼 (모바일/PC 공용) */}
-            <div className="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700">
+            <div className="flex items-center gap-1.5 bg-red-950/70 p-1 rounded-xl border border-red-700 flex-wrap">
               <button type="button" onClick={() => window.location.href = 'https://waterq-pro.vercel.app'} className="bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors">💧 Water-Q</button>
-              <button type="button" className="bg-blue-600 text-white border border-blue-400 px-2.5 py-1 rounded-lg text-[11px] font-black shadow cursor-default">🦅 Spies Hecker (현재 활성)</button>
-              <button type="button" onClick={() => window.location.href = 'https://glasurit-pro.vercel.app'} className="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors">🦜 Glasurit</button>
+              <button type="button" onClick={() => window.location.href = 'https://glasurit-pro.vercel.app'} className="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors">🦜 Glasurit</button>
               <button
                 onClick={toggleLightMode}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors ${
                   isLightOn
                     ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                    : 'bg-indigo-950 hover:bg-indigo-900 text-yellow-300 border border-yellow-400/50'
+                    : 'bg-red-950 hover:bg-red-900 text-yellow-300 border border-yellow-400/50'
                 }`}
               >
                 {isLightOn ? '☀️ 화면 ON' : '🌙 나이트 OFF'}
@@ -1601,7 +1600,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
                   localStorage.setItem("hitec_last_read_chat_time", String(Date.now()));
                   if ("clearAppBadge" in navigator) { (navigator as any).clearAppBadge().catch(() => {}); }
                 }}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors"
+                className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors"
               >
                 💬 톡방 {unreadChatCount > 0 && (
                   <span className="bg-red-500 text-white px-1.5 py-0.5 rounded-full text-[10px] font-black">
@@ -1610,9 +1609,9 @@ const handleCreatePost = async (e: React.FormEvent) => {
                 )}
               </button>
             <button onClick={() => setIsUsersModalOpen(true)} className="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-700 shadow transition-colors">
-              👥 작업자 <span className="bg-indigo-500 px-1.5 py-0.5 rounded-full text-[10px]">{authorizedUsers.length}</span>
+              👥 작업자 <span className="bg-red-500 px-1.5 py-0.5 rounded-full text-[10px]">{authorizedUsers.length}</span>
             </button>
-            <button onClick={() => setIsCloudModalOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors">
+            <button onClick={() => setIsCloudModalOpen(true)} className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors">
               ⚡ 기기연동
             </button>
             <button onClick={() => setIsBoardOpen(true)} className="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-700 shadow transition-colors">
@@ -1649,17 +1648,17 @@ const handleCreatePost = async (e: React.FormEvent) => {
         <div className="lg:col-span-7 flex flex-col bg-white border border-slate-300 rounded-xl shadow-xl overflow-hidden">
           <div className="p-3 border-b border-slate-200 bg-slate-50 flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-800 flex items-center shrink-0"><Sliders className="text-blue-600 mr-2" size={16} />공식 배합 워크 시트</h2>
+              <h2 className="text-sm font-bold text-slate-800 flex items-center shrink-0"><Sliders className="text-red-600 mr-2" size={16} />공식 배합 워크 시트</h2>
               <button onClick={handleClearAllInfo} className="text-[11px] font-bold text-slate-500 hover:text-red-600 flex items-center transition-colors bg-white hover:bg-red-50 px-2.5 py-1.5 rounded-md border border-slate-200 shadow-sm shrink-0"><Trash2 size={14} className="mr-1"/> 전체 초기화</button>
             </div>
             <div className="flex flex-col gap-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="flex flex-col"><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">📅 등록 날짜</label><input type="date" value={registrationDate} onChange={(e) => setRegistrationDate(e.target.value)} className="bg-white border border-slate-300 p-2.5 rounded text-sm font-bold w-full text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm cursor-pointer" /></div>
-                <div className="flex flex-col"><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">🚗 차량 번호</label><input type="text" value={vehicleNumber} onChange={(e) => setVehicleNumber(e.target.value)} placeholder="예: 12가3456" className="bg-white border border-slate-300 p-2.5 rounded text-sm font-bold w-full focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm" /></div>
-                <div className="flex flex-col"><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">🚙 브랜드 등록</label><input type="text" value={carModel} onChange={(e) => setCarModel(e.target.value.toUpperCase())} placeholder="예: 현대, BMW..." className="bg-white border border-slate-300 p-2.5 rounded text-sm font-bold w-full focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm" /></div>
-                <div className="flex flex-col"><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">🎨 컬러코드</label><input type="text" value={targetColorCode} onChange={(e) => setTargetColorCode(e.target.value.toUpperCase())} placeholder="예: UX" className="bg-white border border-slate-300 p-2.5 rounded text-sm font-bold w-full uppercase focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm notranslate" translate="no" /></div>
+                <div className="flex flex-col"><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">📅 등록 날짜</label><input type="date" value={registrationDate} onChange={(e) => setRegistrationDate(e.target.value)} className="bg-white border border-slate-300 p-2.5 rounded text-sm font-bold w-full text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-400 shadow-sm cursor-pointer" /></div>
+                <div className="flex flex-col"><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">🚗 차량 번호</label><input type="text" value={vehicleNumber} onChange={(e) => setVehicleNumber(e.target.value)} placeholder="예: 12가3456" className="bg-white border border-slate-300 p-2.5 rounded text-sm font-bold w-full focus:outline-none focus:ring-2 focus:ring-red-400 shadow-sm" /></div>
+                <div className="flex flex-col"><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">🚙 브랜드 등록</label><input type="text" value={carModel} onChange={(e) => setCarModel(e.target.value.toUpperCase())} placeholder="예: 현대, BMW..." className="bg-white border border-slate-300 p-2.5 rounded text-sm font-bold w-full focus:outline-none focus:ring-2 focus:ring-red-400 shadow-sm" /></div>
+                <div className="flex flex-col"><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">🎨 컬러코드</label><input type="text" value={targetColorCode} onChange={(e) => setTargetColorCode(e.target.value.toUpperCase())} placeholder="예: UX" className="bg-white border border-slate-300 p-2.5 rounded text-sm font-bold w-full uppercase focus:outline-none focus:ring-2 focus:ring-red-400 shadow-sm notranslate" translate="no" /></div>
               </div>
-              <div><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">🛠️ 작업 내용</label><input type="text" value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="예: 조수석 앞휀다 교환 등" className="bg-white border border-slate-300 p-2.5 rounded text-sm font-bold w-full focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm" /></div>
+              <div><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">🛠️ 작업 내용</label><input type="text" value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="예: 조수석 앞휀다 교환 등" className="bg-white border border-slate-300 p-2.5 rounded text-sm font-bold w-full focus:outline-none focus:ring-2 focus:ring-red-400 shadow-sm" /></div>
               <div><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">📌 특이사항 및 스펙 메모</label><input type="text" value={specialNotes} onChange={(e) => setSpecialNotes(e.target.value)} placeholder="직접 입력 (예: 이색 심함)" className="bg-yellow-50 border-yellow-400 border p-2.5 rounded text-sm font-bold w-full shadow-inner focus:outline-none focus:ring-2 focus:ring-yellow-400" /></div>
               
               <div className="flex w-full gap-2 mt-2">
@@ -1670,7 +1669,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
                     <Camera size={16} className="mr-1 hidden sm:block"/> {attachedImages.length > 0 ? `사진(${attachedImages.length})` : '사진첨부'}
                 </button>
 
-                <button onClick={() => { saveToBoard(); setIsBoardOpen(true); }} className="flex-[1.3] bg-blue-600 text-white p-3 rounded text-xs font-black flex items-center justify-center hover:bg-blue-700 shadow-sm"><Layers size={16} className="mr-1 hidden sm:block"/> 시편 등록</button>
+                <button onClick={() => { saveToBoard(); setIsBoardOpen(true); }} className="flex-[1.3] bg-red-600 text-white p-3 rounded text-xs font-black flex items-center justify-center hover:bg-red-700 shadow-sm"><Layers size={16} className="mr-1 hidden sm:block"/> 시편 등록</button>
                 
                 <button onClick={() => setIsShareModalOpen(true)} className="flex-[1.8] bg-[#FEE500] text-slate-900 p-3 rounded text-sm font-black flex items-center justify-center hover:bg-[#E5C100] shadow-sm"><Share2 size={18} className="mr-1.5"/> 공유 전송</button>
                 <button onClick={handleResetFormula} className="bg-white border border-red-200 text-red-500 px-3 rounded flex flex-col items-center justify-center hover:bg-red-50 shadow-sm whitespace-nowrap"><Trash2 size={18} className="mb-0.5" /><span className="text-[9px] font-black">리셋</span></button>
@@ -1692,13 +1691,13 @@ const handleCreatePost = async (e: React.FormEvent) => {
           </div>
           
           <div className="p-3 bg-white">
-            <div className="mb-4 bg-indigo-50 border border-indigo-100 p-2.5 rounded-lg flex flex-col sm:flex-row items-center justify-between shadow-sm gap-2">
-                <div className="flex items-center gap-2"><Beaker size={14} className="text-indigo-600" /><span className="text-xs font-bold text-indigo-800">현장 실시간 용량 배율 변환기</span></div>
+            <div className="mb-4 bg-red-50 border border-red-100 p-2.5 rounded-lg flex flex-col sm:flex-row items-center justify-between shadow-sm gap-2">
+                <div className="flex items-center gap-2"><Beaker size={14} className="text-red-600" /><span className="text-xs font-bold text-red-800">현장 실시간 용량 배율 변환기</span></div>
                 <div className="flex items-center gap-1.5 w-full sm:w-auto justify-end">
-                    <input type="text" inputMode="decimal" value={scaleFactor} onChange={(e) => setScaleFactor(e.target.value.replace(/[^0-9.]/g, ''))} className="w-12 text-center text-sm font-black text-indigo-700 border rounded py-1" />
-                    <span className="text-[11px] font-bold text-indigo-400 mr-1">배</span>
-                    <button onClick={() => handleScaleAll(true)} className="bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded shadow-sm hover:bg-indigo-700 transition-colors">× 곱하기</button>
-                    <button onClick={() => handleScaleAll(false)} className="bg-white border border-indigo-300 text-indigo-700 text-xs font-bold px-3 py-1.5 rounded shadow-sm hover:bg-indigo-50 transition-colors">÷ 나누기</button>
+                    <input type="text" inputMode="decimal" value={scaleFactor} onChange={(e) => setScaleFactor(e.target.value.replace(/[^0-9.]/g, ''))} className="w-12 text-center text-sm font-black text-red-700 border rounded py-1" />
+                    <span className="text-[11px] font-bold text-red-400 mr-1">배</span>
+                    <button onClick={() => handleScaleAll(true)} className="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded shadow-sm hover:bg-red-700 transition-colors">× 곱하기</button>
+                    <button onClick={() => handleScaleAll(false)} className="bg-white border border-red-300 text-red-700 text-xs font-bold px-3 py-1.5 rounded shadow-sm hover:bg-red-50 transition-colors">÷ 나누기</button>
                 </div>
             </div>
 
@@ -1708,12 +1707,12 @@ const handleCreatePost = async (e: React.FormEvent) => {
                 const info = TONER_DB[toner.code] || { role: '', type: 'solid', face: '#e2e8f0', flop: '#e2e8f0', desc: '' };
                 const isEffect = info.type !== 'solid' && info.type !== 'binder' && info.type !== 'candy';
                 return (
-                  <div key={toner.id} className="flex flex-col bg-slate-50 hover:bg-blue-50/50 p-2.5 rounded-xl border border-slate-200 shadow-sm transition-colors">
+                  <div key={toner.id} className="flex flex-col bg-slate-50 hover:bg-red-50/50 p-2.5 rounded-xl border border-slate-200 shadow-sm transition-colors">
                     
                     <div className="flex items-center w-full gap-2">
                       <button 
                            type="button"
-                           className="flex w-[50px] h-[36px] rounded shadow-sm border border-slate-300 overflow-hidden shrink-0 cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-blue-400" 
+                           className="flex w-[50px] h-[36px] rounded shadow-sm border border-slate-300 overflow-hidden shrink-0 cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-red-400" 
                            onClick={() => setMemoModal({isOpen: true, id: toner.id, code: toner.code, isPearl: false, text: toner.memo || '', history: toner.history || []})}
                            title="메모 및 히스토리 보기"
                       >
@@ -1730,7 +1729,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
                           type="text"
                           inputMode="decimal" 
                           pattern="[0-9]*" 
-                          className="w-16 h-[36px] text-center text-sm font-black border border-slate-300 rounded focus:border-blue-500 focus:outline-none shadow-inner shrink-0 uppercase" 
+                          className="w-16 h-[36px] text-center text-sm font-black border border-slate-300 rounded focus:border-red-500 focus:outline-none shadow-inner shrink-0 uppercase" 
                           placeholder="번호" 
                       />
 
@@ -1741,23 +1740,23 @@ const handleCreatePost = async (e: React.FormEvent) => {
                          <input 
                              ref={el => { weightRefs.current[toner.id] = el; }} inputMode="decimal" pattern="[0-9]*" value={toner.adjustedWeight} 
                              onChange={e => handleWeightInputChange(toner.id, e.target.value, false)} onBlur={e => handleWeightBlur(toner.id, e.target.value, false)} onKeyDown={e => handleWeightKeyDown(e, toner.id, false)} 
-                             className="w-14 text-right text-[15px] font-black text-blue-600 focus:outline-none clean-number-input" placeholder="0.0" 
+                             className="w-14 text-right text-[15px] font-black text-red-600 focus:outline-none clean-number-input" placeholder="0.0" 
                          />
-                         <button onClick={() => quickEditWeight(toner.id, 0.1, false)} className="px-2 py-1 text-blue-500 font-bold hover:bg-blue-50 rounded">+</button>
+                         <button onClick={() => quickEditWeight(toner.id, 0.1, false)} className="px-2 py-1 text-red-500 font-bold hover:bg-red-50 rounded">+</button>
                          <span className="text-[10px] font-bold text-slate-400 ml-1">g</span>
                          <button onClick={() => removeToner(toner.id, false)} className="ml-1 px-1"><Trash2 size={16} className="text-slate-300 hover:text-red-500 transition-colors"/></button>
                       </div>
                     </div>
 
                     {/* 🔽 화살표를 우측 끝으로 밀어서 직관적으로 만든 모바일 최적화 UI (베이스) */}
-                <div className="flex items-center gap-1 cursor-pointer hover:bg-blue-100/50 py-1.5 px-2 mt-1 rounded transition-colors w-full border border-transparent hover:border-blue-200" onClick={() => toggleExpand(toner.id, false)}>
-                    <span className="font-bold text-blue-800 text-[13px] leading-tight flex-1 text-left break-keep flex items-center justify-between w-full">
+                <div className="flex items-center gap-1 cursor-pointer hover:bg-red-100/50 py-1.5 px-2 mt-1 rounded transition-colors w-full border border-transparent hover:border-red-200" onClick={() => toggleExpand(toner.id, false)}>
+                    <span className="font-bold text-red-800 text-[13px] leading-tight flex-1 text-left break-keep flex items-center justify-between w-full">
                         <span className="flex items-center">
                             {toner.code ? (info.role || '등록된 안료 정보 없음') : '안료 번호를 입력하세요'}
                             {toner.code && info.type && <span className="ml-2 bg-slate-800 text-slate-400 px-2 py-0.5 rounded text-[10px] font-bold border border-slate-600 shadow-sm whitespace-nowrap">{info.type}</span>}
                         </span>
                         {toner.code && (
-                            <span className="ml-2 text-[10px] text-blue-600 bg-white border border-blue-200 px-2 py-1 rounded-full flex items-center shadow-sm shrink-0">
+                            <span className="ml-2 text-[10px] text-red-600 bg-white border border-red-200 px-2 py-1 rounded-full flex items-center shadow-sm shrink-0">
                                 {toner.isExpanded ? <>접기 <ChevronUp size={14} className="ml-0.5"/></> : <>상세보기 <ChevronDown size={14} className="ml-0.5"/></>}
                             </span>
                         )}
@@ -1789,10 +1788,10 @@ const handleCreatePost = async (e: React.FormEvent) => {
               })}
 
               <div className="flex w-full gap-2 mt-3">
-                  <button onClick={() => addToner(false)} className="flex-1 py-3 border border-dashed border-slate-300 bg-white hover:bg-blue-50 hover:border-blue-400 rounded-lg text-slate-500 hover:text-blue-600 font-bold text-sm flex justify-center items-center transition-all shadow-sm">
+                  <button onClick={() => addToner(false)} className="flex-1 py-3 border border-dashed border-slate-300 bg-white hover:bg-red-50 hover:border-red-400 rounded-lg text-slate-500 hover:text-red-600 font-bold text-sm flex justify-center items-center transition-all shadow-sm">
                       <Plus size={18} className="mr-1"/>베이스 안료 추가
                   </button>
-                  <button onClick={handleSaveSnapshot} className="w-[100px] sm:w-[130px] bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-bold text-[11px] sm:text-sm flex flex-col sm:flex-row justify-center items-center transition-all shadow-sm">
+                  <button onClick={handleSaveSnapshot} className="w-[100px] sm:w-[130px] bg-red-600 text-white rounded-lg hover:bg-red-700 font-bold text-[11px] sm:text-sm flex flex-col sm:flex-row justify-center items-center transition-all shadow-sm">
                       <Save size={16} className="mb-1 sm:mb-0 sm:mr-1.5"/>데이터 확정
                   </button>
                   <button onClick={() => setIsSnapshotModalOpen(true)} className="w-[100px] sm:w-[130px] bg-slate-800 text-white rounded-lg hover:bg-slate-700 font-bold text-[11px] sm:text-sm flex flex-col sm:flex-row justify-center items-center transition-all shadow-sm relative">
@@ -1918,9 +1917,9 @@ const handleCreatePost = async (e: React.FormEvent) => {
                    
                    <div className="bg-cyan-50 rounded-xl overflow-hidden border border-cyan-200 shadow-sm flex flex-col p-2.5 gap-2">
                        <div className="flex flex-wrap gap-1 items-center">
-                           <button type="button" onClick={() => { setClearCode('355S'); setHardenerCode('7205'); setThinnerCode('-'); updateClearMix(3, 1, 0, clearWeight, true); setIsClearAutoCalc(true); }} className={`px-2 py-1 text-[10px] font-black rounded border transition-all ${clearCode === '355S' ? 'bg-blue-600 text-white border-blue-700' : 'bg-white text-blue-700 border-blue-200'}`}>크로맥스 (355S)</button>
+                           <button type="button" onClick={() => { setClearCode('355S'); setHardenerCode('7205'); setThinnerCode('-'); updateClearMix(3, 1, 0, clearWeight, true); setIsClearAutoCalc(true); }} className={`px-2 py-1 text-[10px] font-black rounded border transition-all ${clearCode === '355S' ? 'bg-red-600 text-white border-red-700' : 'bg-white text-red-700 border-red-200'}`}>크로맥스 (355S)</button>
                            <button type="button" onClick={() => { setClearCode('8055'); setHardenerCode('3225'); setThinnerCode('9034'); updateClearMix(3, 1, 5, clearWeight, true); setIsClearAutoCalc(true); }} className={`px-2 py-1 text-[10px] font-black rounded border transition-all ${clearCode === '8055' ? 'bg-cyan-600 text-white border-cyan-700' : 'bg-white text-cyan-700 border-cyan-200'}`}>헥커 8055</button>
-                           <button type="button" onClick={() => { setClearCode('8700'); setHardenerCode('3470'); setThinnerCode('9070'); updateClearMix(2, 1, 10, clearWeight, true); setIsClearAutoCalc(true); }} className={`px-2 py-1 text-[10px] font-black rounded border transition-all ${clearCode === '8700' ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-indigo-700 border-indigo-200'}`}>헥커 8700</button>
+                           <button type="button" onClick={() => { setClearCode('8700'); setHardenerCode('3470'); setThinnerCode('9070'); updateClearMix(2, 1, 10, clearWeight, true); setIsClearAutoCalc(true); }} className={`px-2 py-1 text-[10px] font-black rounded border transition-all ${clearCode === '8700' ? 'bg-red-600 text-white border-red-700' : 'bg-white text-red-700 border-red-200'}`}>헥커 8700</button>
                        </div>
 
                        {/* 🔽 수동 배합 패널 열기/닫기 토글 버튼 */}
@@ -2025,7 +2024,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
                                onChange={e => handleWeightInputChange(toner.id, e.target.value, true)} onBlur={e => handleWeightBlur(toner.id, e.target.value, true)} onKeyDown={e => handleWeightKeyDown(e, toner.id, true)} 
                                className="w-14 text-right text-[15px] font-black text-purple-600 focus:outline-none clean-number-input" placeholder="0.0" 
                            />
-                           <button onClick={() => quickEditWeight(toner.id, 0.1, true)} className="px-2 py-1 text-blue-500 font-bold hover:bg-blue-50 rounded">+</button>
+                           <button onClick={() => quickEditWeight(toner.id, 0.1, true)} className="px-2 py-1 text-red-500 font-bold hover:bg-red-50 rounded">+</button>
                            <span className="text-[10px] font-bold text-slate-400 ml-1">g</span>
                            <button onClick={() => removeToner(toner.id, true)} className="ml-1 px-1"><Trash2 size={16} className="text-purple-300 hover:text-red-500 transition-colors"/></button>
                         </div>
@@ -2082,13 +2081,13 @@ const handleCreatePost = async (e: React.FormEvent) => {
           <div className="flex-1 bg-white border border-slate-300 rounded-xl shadow-xl overflow-hidden flex flex-col min-h-[500px]">
             <div className="p-3 shrink-0 bg-slate-50 border-b border-slate-200">
               <h3 className="text-xs font-black mb-2 flex justify-between items-center text-slate-800">
-                <span className="flex items-center"><Target size={14} className="mr-1 text-blue-600"/> 📘 마스터 기술자료실 (Visual Guide)</span>
-                <button onClick={() => setIsConfiguratorOpen(true)} className="text-[10px] px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold flex items-center hover:bg-blue-700 transition-colors shadow-sm"><Maximize size={10} className="mr-1"/>먼셀 믹싱 랩</button>
+                <span className="flex items-center"><Target size={14} className="mr-1 text-red-600"/> 📘 마스터 기술자료실 (Visual Guide)</span>
+                <button onClick={() => setIsConfiguratorOpen(true)} className="text-[10px] px-2.5 py-1.5 rounded-lg bg-red-600 text-white font-bold flex items-center hover:bg-red-700 transition-colors shadow-sm"><Maximize size={10} className="mr-1"/>먼셀 믹싱 랩</button>
               </h3>
               
-              <div className="flex border-b border-blue-200 bg-slate-50">
+              <div className="flex border-b border-red-200 bg-slate-50">
                   {['theory', 'spectrum', 'effect', 'special', 'clear'].map(tab => (
-                      <button key={tab} onClick={() => setActiveGuideTab(tab as any)} className={`flex-1 py-3 text-[11px] sm:text-[12px] font-black transition-all ${activeGuideTab === tab ? 'bg-blue-600 text-white shadow-md transform scale-[1.02] rounded-t-xl z-10' : 'text-slate-500 hover:text-blue-700 hover:bg-blue-50'}`}>
+                      <button key={tab} onClick={() => setActiveGuideTab(tab as any)} className={`flex-1 py-3 text-[11px] sm:text-[12px] font-black transition-all ${activeGuideTab === tab ? 'bg-red-600 text-white shadow-md transform scale-[1.02] rounded-t-xl z-10' : 'text-slate-500 hover:text-red-700 hover:bg-red-50'}`}>
                           {tab === 'theory' ? '이론/기초' : tab === 'spectrum' ? '컬러 맵' : tab === 'effect' ? '이펙트/펄' : tab === 'special' ? '특수/3코트' : 'Clear 가이드'}
                       </button>
                   ))}
@@ -2106,12 +2105,12 @@ const handleCreatePost = async (e: React.FormEvent) => {
             ) : (
               <div className="grid grid-cols-2 gap-2 flex-1 overflow-y-auto custom-scrollbar">
                 {(GUIDE_IMAGES[activeGuideTab] || []).map((item: any) => (
-                  <div key={item.id} onClick={() => setZoomedImage(item)} className="bg-white p-2.5 rounded-xl border border-slate-200 hover:border-blue-500 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group">
+                  <div key={item.id} onClick={() => setZoomedImage(item)} className="bg-white p-2.5 rounded-xl border border-slate-200 hover:border-red-500 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[10px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">PAGE {item.id}</span>
-                      <Maximize size={12} className="text-slate-400 group-hover:text-blue-600" />
+                      <span className="text-[10px] font-black text-red-600 bg-red-50 px-1.5 py-0.5 rounded border border-red-100">PAGE {item.id}</span>
+                      <Maximize size={12} className="text-slate-400 group-hover:text-red-600" />
                     </div>
-                    <div className="font-black text-xs text-slate-800 group-hover:text-blue-700 break-keep">{item.title}</div>
+                    <div className="font-black text-xs text-slate-800 group-hover:text-red-700 break-keep">{item.title}</div>
                     <div className="text-[10px] text-slate-500 font-bold mt-0.5 break-keep">{item.desc}</div>
                   </div>
                 ))}
@@ -2132,14 +2131,14 @@ const handleCreatePost = async (e: React.FormEvent) => {
       </div>
           <div className="flex flex-col h-full bg-slate-100">
             <div className="flex bg-slate-900 shrink-0 border-b border-slate-700">
-                    <button onClick={()=>{setActiveTab('WT'); setCatalogSearch('');}} className={`flex-1 py-3 text-sm font-black transition-colors ${activeTab === 'WT' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>💧 WT (액상)</button>
+                    <button onClick={()=>{setActiveTab('WT'); setCatalogSearch('');}} className={`flex-1 py-3 text-sm font-black transition-colors ${activeTab === 'WT' ? 'bg-red-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>💧 WT (액상)</button>
                     <button onClick={()=>{setActiveTab('PP'); setCatalogSearch('');}} className={`flex-1 py-3 text-sm font-black transition-colors ${activeTab === 'PP' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>🌬️ PP (분말)</button>
                     <button onClick={()=>{setActiveTab('CANDY'); setCatalogSearch('');}} className={`flex-1 py-3 text-sm font-black transition-colors ${activeTab === 'CANDY' ? 'bg-yellow-500 text-slate-900' : 'text-slate-400 hover:text-slate-200'}`}>🍬 CANDY</button>
                 </div>
                 
                 <div className="p-3 bg-slate-800 border-b border-slate-700 flex flex-col sm:flex-row shrink-0 gap-2">
                     <div className="relative flex-1">
-                        <input type="text" value={catalogSearch} onChange={e=>setCatalogSearch(e.target.value.toUpperCase())} placeholder="조색제(WT/PP) 번호 검색" className="w-full bg-slate-900 border border-slate-600 text-white text-xs px-2.5 py-2 rounded-lg pl-8 focus:outline-none focus:border-blue-500 transition-colors" />
+                        <input type="text" value={catalogSearch} onChange={e=>setCatalogSearch(e.target.value.toUpperCase())} placeholder="조색제(WT/PP) 번호 검색" className="w-full bg-slate-900 border border-slate-600 text-white text-xs px-2.5 py-2 rounded-lg pl-8 focus:outline-none focus:border-red-500 transition-colors" />
                         <Search size={14} className="absolute left-2.5 top-2.5 text-slate-400" />
                     </div>
                     <div className="relative flex-1">
@@ -2162,19 +2161,19 @@ const handleCreatePost = async (e: React.FormEvent) => {
                     )}
                     
                     {oemSearch.replace(/\s/g, '') !== '' && filteredOemColors.length > 0 && (
-                        <div className="mb-2 p-3 bg-blue-50 rounded-xl border border-blue-200 shadow-sm animate-in fade-in">
-                            <h4 className="text-xs font-black text-blue-800 mb-2">🔍 자동차 제조사(OEM) 색상 검색 결과</h4>
+                        <div className="mb-2 p-3 bg-red-50 rounded-xl border border-red-200 shadow-sm animate-in fade-in">
+                            <h4 className="text-xs font-black text-red-800 mb-2">🔍 자동차 제조사(OEM) 색상 검색 결과</h4>
                             <div className="flex flex-col gap-2">
                                 {filteredOemColors.slice(0, 20).map((oem, idx) => (
                                     <div 
                                         key={idx} 
-                                        className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white px-3 py-2.5 rounded shadow-sm border border-slate-200 cursor-pointer hover:border-blue-500 transition-colors group" 
+                                        className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white px-3 py-2.5 rounded shadow-sm border border-slate-200 cursor-pointer hover:border-red-500 transition-colors group" 
                                         onClick={() => {
                                             setTargetColorCode(String(oem.code));
                                             window.open("https://phoenix.spieshecker.com", "_blank");
                                         }}
                                     >
-                                        <span className="font-black text-blue-600 text-sm whitespace-nowrap mr-3 mb-1 sm:mb-0 shrink-0 group-hover:text-blue-800">{oem.code}</span>
+                                        <span className="font-black text-red-600 text-sm whitespace-nowrap mr-3 mb-1 sm:mb-0 shrink-0 group-hover:text-red-800">{oem.code}</span>
                                         <span className="text-[11.5px] text-slate-700 font-bold whitespace-normal break-words text-left sm:text-right leading-tight flex-1 ml-0 sm:ml-2">{oem.name}</span>
                                     </div>
                                 ))}
@@ -2185,11 +2184,11 @@ const handleCreatePost = async (e: React.FormEvent) => {
                     {sortedCatalog.map((item) => {
                         const isCurrentlyUsed = activeCodes.includes(item.code);
                         return (
-                            <div key={item.code} className={`flex flex-col bg-white rounded-xl shadow-sm border overflow-hidden transition-all duration-300 ${isCurrentlyUsed ? 'border-2 border-blue-500 shadow-md transform scale-[1.01]' : 'border-slate-200 hover:border-blue-300 cursor-pointer'}`} onClick={() => setSelectedTonerForView(item.code)}>
+                            <div key={item.code} className={`flex flex-col bg-white rounded-xl shadow-sm border overflow-hidden transition-all duration-300 ${isCurrentlyUsed ? 'border-2 border-red-500 shadow-md transform scale-[1.01]' : 'border-slate-200 hover:border-red-300 cursor-pointer'}`} onClick={() => setSelectedTonerForView(item.code)}>
                                 <div className="h-12 w-full relative transition-all border-b border-slate-200" style={{background: getTonerDetailBackground(item.code, item.role, 'face')}}>
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
                                     <div className="absolute bottom-1.5 left-3 text-white text-sm font-black drop-shadow-md">{item.code} <span className="text-[10px] font-normal opacity-90 ml-1">{item.role}</span></div>
-                                    {isCurrentlyUsed && <div className="absolute top-1.5 right-2 bg-blue-600 text-white text-[9px] px-2 py-0.5 rounded-full font-bold shadow">배합 중</div>}
+                                    {isCurrentlyUsed && <div className="absolute top-1.5 right-2 bg-red-600 text-white text-[9px] px-2 py-0.5 rounded-full font-bold shadow">배합 중</div>}
                                 </div>
                                 <div className="p-3 flex flex-col gap-1.5">
                                     <p className="text-[11px] text-slate-500 font-bold mb-1 break-keep leading-tight bg-slate-50 p-1.5 rounded">{item.desc}</p>
@@ -2218,11 +2217,11 @@ const handleCreatePost = async (e: React.FormEvent) => {
           <div className="fixed bottom-0 left-0 w-full z-[500] bg-slate-900/98 backdrop-blur-xl border-t border-slate-800 shadow-[0_-8px_30px_rgba(0,0,0,0.6)] text-slate-100 pb-[env(safe-area-inset-bottom)]">
               <div className="flex flex-col md:flex-row w-full gap-3 md:gap-4 max-w-4xl mx-auto p-3 md:p-4 h-full items-stretch justify-center">
                   <div className="flex-1 flex flex-col justify-center bg-slate-900 border border-slate-700 rounded-xl p-3 md:p-4 shadow-inner">
-                     <span className="text-[10px] text-slate-400 font-black tracking-widest flex items-center uppercase mb-2"><Layers size={11} className="mr-1 text-blue-400"/> A. 베이스 코트 요약</span>
+                     <span className="text-[10px] text-slate-400 font-black tracking-widest flex items-center uppercase mb-2"><Layers size={11} className="mr-1 text-red-400"/> A. 베이스 코트 요약</span>
                      <div className="flex items-center justify-between text-xs md:text-sm">
                          <div className="flex flex-col items-start"><span className="text-[9px] text-slate-500 font-bold mb-0.5">순수 안료</span><span className="font-black text-white">{totalBaseWeight}g</span></div>
                          <span className="text-slate-600 font-black">+</span>
-                         <div className="flex flex-col items-center"><span className="text-[9px] text-blue-400 font-bold mb-0.5">필수 수지(20%)</span><span className="font-black text-blue-400">{formatWeight(parseFloat(totalBaseWeight) * 0.2)}g</span></div>
+                         <div className="flex flex-col items-center"><span className="text-[9px] text-red-400 font-bold mb-0.5">필수 수지(20%)</span><span className="font-black text-red-400">{formatWeight(parseFloat(totalBaseWeight) * 0.2)}g</span></div>
                          <span className="text-slate-600 font-black">=</span>
                          <div className="flex flex-col items-end"><span className="text-[9px] text-emerald-500 font-bold mb-0.5">총 중량</span><span className="font-black text-emerald-400 text-sm md:text-base">{formatWeight(parseFloat(totalBaseWeight) * 1.2)}g</span></div>
                      </div>
@@ -2246,7 +2245,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
                   {isUsersModalOpen && (
         <div className="fixed inset-0 bg-slate-900/80 z-[3000] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-2xl w-[500px] max-w-full shadow-2xl flex flex-col overflow-hidden border border-slate-200 max-h-[80vh]">
-            <div className="p-4 bg-indigo-600 flex justify-between items-center text-white shrink-0">
+            <div className="p-4 bg-red-600 flex justify-between items-center text-white shrink-0">
               <h3 className="font-bold flex items-center gap-2"><Users size={18} /> 접속 승인된 작업자 현황</h3>
               <div className="flex items-center gap-1.5">
                 <button 
@@ -2302,15 +2301,15 @@ if (masterKey === "7777") {
                     >
                       전체 명단 리셋
                     </button>
-                <button onClick={() => setIsUsersModalOpen(false)} className="hover:text-red-200 transition-colors bg-indigo-700 px-2.5 py-1 rounded text-xs font-black text-white">[닫기]</button>
+                <button onClick={() => setIsUsersModalOpen(false)} className="hover:text-red-200 transition-colors bg-red-700 px-2.5 py-1 rounded text-xs font-black text-white">[닫기]</button>
               </div>
             </div>
             <div className="p-6 bg-slate-50 overflow-y-auto flex-1 custom-scrollbar">
               {!selectedUserInfo ? (
                 <>
-                  <div className="bg-indigo-50 border border-indigo-200 p-4 rounded-xl mb-6">
-                    <p className="text-xs text-indigo-800 font-bold mb-1">🔐 실시간 접속 보안 패널 (Admin Only)</p>
-                    <p className="text-[11px] text-indigo-600 leading-relaxed break-keep">이 시스템은 승인된 사용자의 기기 목록을 보여줍니다. 실제 배포 시 Firebase DB와 연동되어 원격 차단 등 실시간 통계가 제공될 예정입니다.</p>
+                  <div className="bg-red-50 border border-red-200 p-4 rounded-xl mb-6">
+                    <p className="text-xs text-red-800 font-bold mb-1">🔐 실시간 접속 보안 패널 (Admin Only)</p>
+                    <p className="text-[11px] text-red-600 leading-relaxed break-keep">이 시스템은 승인된 사용자의 기기 목록을 보여줍니다. 실제 배포 시 Firebase DB와 연동되어 원격 차단 등 실시간 통계가 제공될 예정입니다.</p>
                   </div>
 {authorizedUsers.length === 0 ? (
     <div className="text-center py-8 text-slate-400 text-sm font-bold">승인된 사용자가 없습니다.</div>
@@ -2333,14 +2332,14 @@ if (masterKey === "7777") {
                 className={`w-full p-4 rounded-xl shadow-sm flex justify-between items-center transition-all text-left group ${
                     isMe 
                         ? 'bg-emerald-50/80 border-2 border-emerald-500 shadow-emerald-100' 
-                        : 'bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-md'
+                        : 'bg-white border border-slate-200 hover:border-red-300 hover:shadow-md'
                 }`}
             >
                 <div className="flex items-center gap-3">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center border transition-colors ${
                         isMe 
                             ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm' 
-                            : 'bg-indigo-50 border-indigo-100 group-hover:bg-indigo-600 group-hover:text-white text-indigo-500'
+                            : 'bg-red-50 border-red-100 group-hover:bg-red-600 group-hover:text-white text-red-500'
                     }`}>
                         {user.device === 'Mobile' ? <Smartphone size={16}/> : <Monitor size={16}/>}
                     </div>
@@ -2353,7 +2352,7 @@ if (masterKey === "7777") {
                     </div>
                 </div>
                 <span className={`text-[10px] font-black px-2 py-1 rounded transition-colors ${
-                    isMe ? 'bg-emerald-200 text-emerald-800' : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-100 group-hover:text-indigo-700'
+                    isMe ? 'bg-emerald-200 text-emerald-800' : 'bg-slate-100 text-slate-500 group-hover:bg-red-100 group-hover:text-red-700'
                 }`}>상세 보기</span>
             </button>
         );
@@ -2368,9 +2367,9 @@ if (masterKey === "7777") {
                   <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm flex flex-col items-center text-center">
 {/* 🌟 [추가/수정] 작업자 프로필 사진 표시 */}
   {selectedUserInfo.photo ? (
-    <img src={selectedUserInfo.photo} alt="프로필" className="w-20 h-20 rounded-full object-cover mb-4 border-2 border-indigo-500 shadow-md" />
+    <img src={selectedUserInfo.photo} alt="프로필" className="w-20 h-20 rounded-full object-cover mb-4 border-2 border-red-500 shadow-md" />
   ) : (
-    <div className="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-4 border-2 border-indigo-200 shadow-sm">
+    <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-4 border-2 border-red-200 shadow-sm">
       <Users size={32}/>
     </div>
   )}
@@ -2444,17 +2443,17 @@ if (masterKey === "7777") {
       {isCloudModalOpen && (
         <div className="fixed inset-0 bg-slate-900/80 z-[3000] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-2xl w-[450px] max-w-full shadow-2xl flex flex-col overflow-hidden border border-slate-200 h-auto max-h-[85vh]">
-            <div className="p-4 bg-blue-600 flex justify-between items-center text-white shrink-0">
+            <div className="p-4 bg-red-600 flex justify-between items-center text-white shrink-0">
               <h3 className="font-bold flex items-center gap-2"><Cloud size={18} /> 기기 간 초고속 다이렉트 연동 (오류 0%)</h3>
-              <button onClick={() => setIsCloudModalOpen(false)} className="hover:text-red-200 transition-colors bg-blue-700 p-1.5 rounded-full"><X size={16} /></button>
+              <button onClick={() => setIsCloudModalOpen(false)} className="hover:text-red-200 transition-colors bg-red-700 p-1.5 rounded-full"><X size={16} /></button>
             </div>
             
             <div className="p-6 flex flex-col gap-6 bg-slate-50 overflow-y-auto flex-1 custom-scrollbar pb-12 sm:pb-6">
-              <div className="bg-white p-5 rounded-xl border border-blue-200 shadow-sm flex flex-col items-center text-center shrink-0">
-                  <span className="bg-blue-100 text-blue-800 text-[11px] font-black px-3 py-1 rounded-full mb-3 flex items-center gap-1.5"><Monitor size={14}/> PC ➔ 모바일 연결</span>
-                  <h4 className="text-base font-black text-slate-800 mb-1 flex items-center gap-1.5"><QrCode size={18} className="text-blue-600"/> 스마트폰 카메라로 QR 스캔</h4>
+              <div className="bg-white p-5 rounded-xl border border-red-200 shadow-sm flex flex-col items-center text-center shrink-0">
+                  <span className="bg-red-100 text-red-800 text-[11px] font-black px-3 py-1 rounded-full mb-3 flex items-center gap-1.5"><Monitor size={14}/> PC ➔ 모바일 연결</span>
+                  <h4 className="text-base font-black text-slate-800 mb-1 flex items-center gap-1.5"><QrCode size={18} className="text-red-600"/> 스마트폰 카메라로 QR 스캔</h4>
                   <p className="text-xs text-slate-500 mb-4">현재 PC 화면의 배합을 모바일로 즉시 넘기려면<br/>스마트폰 기본 카메라로 아래 QR 코드를 비추세요.</p>
-                  <div className="bg-white p-3 border-2 border-dashed border-blue-300 rounded-2xl">
+                  <div className="bg-white p-3 border-2 border-dashed border-red-300 rounded-2xl">
                       <img src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(generateSyncUrl())}`} alt="배합 동기화 QR코드" className="w-[140px] h-[140px]" />
                   </div>
               </div>
@@ -2498,12 +2497,12 @@ if (masterKey === "7777") {
             <button className="absolute top-6 right-6 text-slate-800 bg-white hover:bg-red-500 hover:text-white rounded-full p-2 transition-colors z-[4010] shadow-lg"><X size={24}/></button>
             
             {currentImgIndex > 0 && (
-                <button onClick={handlePrevImage} className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 text-white bg-slate-900/60 hover:bg-blue-600 p-3 sm:p-4 rounded-full transition-colors z-[4020] shadow-lg border border-slate-600/50">
+                <button onClick={handlePrevImage} className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 text-white bg-slate-900/60 hover:bg-red-600 p-3 sm:p-4 rounded-full transition-colors z-[4020] shadow-lg border border-slate-600/50">
                     <ChevronLeft size={32}/>
                 </button>
             )}
             {currentImgIndex >= 0 && currentImgIndex < ALL_GUIDE_IMAGES.length - 1 && (
-                <button onClick={handleNextImage} className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 text-white bg-slate-900/60 hover:bg-blue-600 p-3 sm:p-4 rounded-full transition-colors z-[4020] shadow-lg border border-slate-600/50">
+                <button onClick={handleNextImage} className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 text-white bg-slate-900/60 hover:bg-red-600 p-3 sm:p-4 rounded-full transition-colors z-[4020] shadow-lg border border-slate-600/50">
                     <ChevronRight size={32}/>
                 </button>
             )}
@@ -2511,12 +2510,12 @@ if (masterKey === "7777") {
             <div className="w-full h-full max-w-[1400px] flex flex-col items-center relative py-8 px-12 sm:px-24" onClick={e => e.stopPropagation()}>
                 
                 {zoomedImage.id === 1 ? (
-                    <div className="w-full bg-white p-6 md:p-8 rounded-2xl shadow-2xl overflow-y-auto max-h-full custom-scrollbar text-left border-4 border-blue-100 mt-8">
-                        <div className="border-b-4 border-blue-600 pb-2 mb-6 flex justify-between items-end">
+                    <div className="w-full bg-white p-6 md:p-8 rounded-2xl shadow-2xl overflow-y-auto max-h-full custom-scrollbar text-left border-4 border-red-100 mt-8">
+                        <div className="border-b-4 border-red-600 pb-2 mb-6 flex justify-between items-end">
                             <h2 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                                <Sun className="text-blue-600" size={32}/> 색의 인식과 3원색
+                                <Sun className="text-red-600" size={32}/> 색의 인식과 3원색
                             </h2>
-                            <div className="text-blue-600 font-black italic text-xl tracking-tighter shrink-0 ml-4 hidden sm:block">Permahyd<sup className="text-sm">®</sup> HI-TEC</div>
+                            <div className="text-red-600 font-black italic text-xl tracking-tighter shrink-0 ml-4 hidden sm:block">Permahyd<sup className="text-sm">®</sup> HI-TEC</div>
                         </div>
                         <div className="flex flex-col md:flex-row gap-6 mb-8">
                             <div className="flex-1 bg-slate-900 p-6 rounded-xl shadow-lg border border-slate-700 flex flex-col items-center text-center">
@@ -2524,7 +2523,7 @@ if (masterKey === "7777") {
                                 <div className="w-32 h-32 relative mb-4">
                                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full bg-red-500 mix-blend-screen opacity-90"></div>
                                     <div className="absolute bottom-0 left-0 w-20 h-20 rounded-full bg-green-500 mix-blend-screen opacity-90"></div>
-                                    <div className="absolute bottom-0 right-0 w-20 h-20 rounded-full bg-blue-500 mix-blend-screen opacity-90"></div>
+                                    <div className="absolute bottom-0 right-0 w-20 h-20 rounded-full bg-red-500 mix-blend-screen opacity-90"></div>
                                 </div>
                                 <p className="text-slate-300 text-sm font-bold break-keep">빛은 섞을수록 <span className="text-white font-black">점점 밝아지며 (명도 증가)</span>, 모든 빛을 합치면 순수한 백색(White) 광선이 됩니다.</p>
                             </div>
@@ -2590,7 +2589,7 @@ if (masterKey === "7777") {
                             </div>
                             <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl shadow-sm flex flex-col">
                                 <h4 className="font-black text-slate-800 mb-2 border-b border-slate-200 pb-2">3. 펄/마이카 (Pearl)</h4>
-                                <div className="h-24 bg-gradient-to-tr from-purple-200 via-pink-100 to-blue-200 rounded-lg mb-3 shadow-inner flex items-center justify-center text-purple-700 font-black text-xl">투과 & 다중 간섭</div>
+                                <div className="h-24 bg-gradient-to-tr from-purple-200 via-pink-100 to-red-200 rounded-lg mb-3 shadow-inner flex items-center justify-center text-purple-700 font-black text-xl">투과 & 다중 간섭</div>
                                 <p className="text-xs text-slate-600 font-bold break-keep">반투명한 입자 층을 빛이 통과하며 굴절과 반사를 반복합니다. 보는 각도에 따라 빛이 간섭을 일으켜 진주처럼 영롱한 이색 현상을 만듭니다.</p>
                             </div>
                         </div>
@@ -2620,8 +2619,8 @@ if (masterKey === "7777") {
                                         <span className="text-xs font-black text-slate-700">완전 투명 (Transparent)</span>
                                     </div>
                                     <div className="bg-white p-4 border border-slate-200 rounded-xl shadow-sm flex flex-col items-center justify-center">
-                                        <div className="w-10 h-10 bg-white mb-3 rounded-full border-2 border-blue-500 shadow-inner flex items-center justify-center">
-                                            <span className="text-xl font-black text-blue-600">T</span>
+                                        <div className="w-10 h-10 bg-white mb-3 rounded-full border-2 border-red-500 shadow-inner flex items-center justify-center">
+                                            <span className="text-xl font-black text-red-600">T</span>
                                         </div>
                                         <span className="text-xs font-black text-slate-700">착색 펄 (Tinted Pearl)</span>
                                     </div>
@@ -2642,7 +2641,7 @@ if (masterKey === "7777") {
                             <div className="absolute w-full h-px bg-slate-600/50"></div>
                             <div className="absolute h-full w-px bg-slate-600/50"></div>
                             <span className="absolute top-6 font-black text-yellow-400 bg-slate-900 px-2">Yellow (황)</span>
-                            <span className="absolute bottom-6 font-black text-blue-400 bg-slate-900 px-2">Blue (청)</span>
+                            <span className="absolute bottom-6 font-black text-red-400 bg-slate-900 px-2">Blue (청)</span>
                             <span className="absolute left-6 font-black text-emerald-400 bg-slate-900 py-1">Green (녹)</span>
                             <span className="absolute right-6 font-black text-red-400 bg-slate-900 py-1">Red (적)</span>
                             <div className="z-10 text-center flex flex-col items-center">
@@ -2679,20 +2678,20 @@ if (masterKey === "7777") {
                         </div>
                     </div>
                 ) : zoomedImage.id === 7 ? (
-                    <div className="w-full bg-white p-6 md:p-8 rounded-2xl shadow-2xl overflow-y-auto max-h-full custom-scrollbar text-left border-4 border-indigo-100 mt-8">
-                        <div className="border-b-4 border-indigo-600 pb-2 mb-6 flex justify-between items-end">
+                    <div className="w-full bg-white p-6 md:p-8 rounded-2xl shadow-2xl overflow-y-auto max-h-full custom-scrollbar text-left border-4 border-red-100 mt-8">
+                        <div className="border-b-4 border-red-600 pb-2 mb-6 flex justify-between items-end">
                             <h2 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                                <Layers className="text-indigo-600" size={32}/> 청색 / 녹색 / 흑색 계열도
+                                <Layers className="text-red-600" size={32}/> 청색 / 녹색 / 흑색 계열도
                             </h2>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                            <div className="bg-blue-50 p-5 rounded-xl border border-blue-200 shadow-sm">
-                                <h3 className="font-black text-blue-800 mb-2 text-lg">Blue (청색)</h3>
+                            <div className="bg-red-50 p-5 rounded-xl border border-red-200 shadow-sm">
+                                <h3 className="font-black text-red-800 mb-2 text-lg">Blue (청색)</h3>
                                 <p className="text-xs text-slate-600 font-bold mb-4">정면/측면 이색 현상 제어가 핵심입니다.</p>
                                 <div className="space-y-3 text-xs font-black">
-                                    <div className="bg-white p-3 rounded-lg border border-blue-100 flex justify-between shadow-sm"><span className="text-blue-500 text-sm">WT 341</span><span>애저 (맑은 청록)</span></div>
-                                    <div className="bg-white p-3 rounded-lg border border-blue-100 flex justify-between shadow-sm"><span className="text-blue-700 text-sm">WT 343</span><span>정직한 블루</span></div>
-                                    <div className="bg-white p-3 rounded-lg border border-blue-100 flex justify-between shadow-sm"><span className="text-indigo-600 text-sm">WT 318</span><span>측면 붉은 블루</span></div>
+                                    <div className="bg-white p-3 rounded-lg border border-red-100 flex justify-between shadow-sm"><span className="text-red-500 text-sm">WT 341</span><span>애저 (맑은 청록)</span></div>
+                                    <div className="bg-white p-3 rounded-lg border border-red-100 flex justify-between shadow-sm"><span className="text-red-700 text-sm">WT 343</span><span>정직한 블루</span></div>
+                                    <div className="bg-white p-3 rounded-lg border border-red-100 flex justify-between shadow-sm"><span className="text-red-600 text-sm">WT 318</span><span>측면 붉은 블루</span></div>
                                 </div>
                             </div>
                             <div className="bg-emerald-50 p-5 rounded-xl border border-emerald-200 shadow-sm">
@@ -2730,7 +2729,7 @@ if (masterKey === "7777") {
                             <div className="z-10 text-center flex flex-col items-center">
                                 <div className="flex gap-2 mb-4">
                                     <div className="w-10 h-10 bg-gradient-to-br from-slate-200 to-slate-400 rounded-full border-2 border-white shadow-lg"></div>
-                                    <div className="w-10 h-10 bg-gradient-to-br from-purple-300 to-blue-300 rounded-full border-2 border-white shadow-lg"></div>
+                                    <div className="w-10 h-10 bg-gradient-to-br from-purple-300 to-red-300 rounded-full border-2 border-white shadow-lg"></div>
                                 </div>
                                 <span className="bg-white/10 text-white px-4 py-2 rounded-lg font-black backdrop-blur-sm border border-white/20">은분 / 펄 입자 좌표 매핑</span>
                                 <p className="text-slate-400 text-xs mt-2 font-bold">크기와 광채 특성에 따른 이펙트 안료 스페이스</p>
@@ -2837,13 +2836,13 @@ if (masterKey === "7777") {
                         <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 mb-8 flex flex-col md:flex-row gap-6 items-center">
                             <div className="flex-1">
                                 <p className="text-slate-700 font-bold text-base leading-relaxed mb-4">
-                                    WT386(측면밝기조정제)는 마치 <span className="text-blue-600 font-black">투명한 구슬</span>과 같아서, 알루미늄 입자에 혼합하면 입자가 불규칙하게 배열되도록 만듭니다.
+                                    WT386(측면밝기조정제)는 마치 <span className="text-red-600 font-black">투명한 구슬</span>과 같아서, 알루미늄 입자에 혼합하면 입자가 불규칙하게 배열되도록 만듭니다.
                                 </p>
                                 <div className="bg-yellow-100 border-l-4 border-yellow-500 p-4 rounded-r-lg shadow-sm">
                                     <p className="text-[13px] sm:text-sm text-yellow-800 font-black leading-relaxed">
                                         💡 핵심: 측면밝기조정제를 사용하면 입자의 배열이 불규칙해져,<br/> 
                                         빛 반사 유사각도<span className="text-red-600 bg-red-100 px-1.5 py-0.5 mx-1 rounded">정면(15도)은 어두워지고</span> 
-                                        나머지 각도<span className="text-blue-600 bg-blue-100 px-1.5 py-0.5 mx-1 rounded">측면(45도/110도)은 밝아집니다.</span>
+                                        나머지 각도<span className="text-red-600 bg-red-100 px-1.5 py-0.5 mx-1 rounded">측면(45도/110도)은 밝아집니다.</span>
                                     </p>
                                 </div>
                             </div>
@@ -2857,10 +2856,10 @@ if (masterKey === "7777") {
                                     </div>
                                 </div>
                                 <div className="bg-white border border-slate-300 rounded p-3 text-center shadow-inner flex-1">
-                                    <span className="text-[11px] font-bold text-blue-600 mb-2 block">&lt;사용 함&gt;</span>
+                                    <span className="text-[11px] font-bold text-red-600 mb-2 block">&lt;사용 함&gt;</span>
                                     <div className="h-12 bg-slate-200 w-full rounded relative overflow-hidden flex items-center justify-center">
-                                        <div className="w-6 h-6 bg-blue-300/60 rounded-full absolute left-4 top-1 blur-[1px]"></div>
-                                        <div className="w-7 h-7 bg-blue-300/60 rounded-full absolute right-6 bottom-1 blur-[1px]"></div>
+                                        <div className="w-6 h-6 bg-red-300/60 rounded-full absolute left-4 top-1 blur-[1px]"></div>
+                                        <div className="w-7 h-7 bg-red-300/60 rounded-full absolute right-6 bottom-1 blur-[1px]"></div>
                                         <div className="w-8 h-1.5 bg-slate-600 rounded-full rotate-45 absolute top-2 left-6"></div>
                                         <div className="w-8 h-1.5 bg-slate-600 rounded-full -rotate-12 absolute bottom-3 left-14"></div>
                                         <div className="w-8 h-1.5 bg-slate-600 rounded-full rotate-90 absolute top-4 right-10"></div>
@@ -2876,7 +2875,7 @@ if (masterKey === "7777") {
                                     <tr className="bg-slate-800 text-white">
                                         <th className="p-3 font-black w-24 border-r border-slate-700">조색제</th>
                                         <th className="p-3 font-black w-16 border-r border-slate-700">구분</th>
-                                        <th className="p-3 font-black text-blue-300 border-r border-slate-700">15도 (정면)</th>
+                                        <th className="p-3 font-black text-red-300 border-r border-slate-700">15도 (정면)</th>
                                         <th className="p-3 font-black text-yellow-300">45도 & 110도 (측면)</th>
                                     </tr>
                                 </thead>
@@ -2893,7 +2892,7 @@ if (masterKey === "7777") {
                                     </tr>
                                     <tr className="bg-white border-b-4 border-slate-300">
                                         <td className="border-r border-slate-200 font-bold text-slate-600 p-3">색상</td>
-                                        <td className="border-r border-slate-200 font-bold text-blue-600 p-3">약하게 청색이 짙어짐</td>
+                                        <td className="border-r border-slate-200 font-bold text-red-600 p-3">약하게 청색이 짙어짐</td>
                                         <td className="font-bold text-yellow-600 p-3">약하게 황색이 짙어짐</td>
                                     </tr>
                                     <tr className="bg-slate-50 border-b border-slate-200">
@@ -2908,7 +2907,7 @@ if (masterKey === "7777") {
                                     </tr>
                                     <tr className="bg-slate-50 border-b-4 border-slate-300">
                                         <td className="border-r border-slate-200 font-bold text-slate-600 p-3">색상</td>
-                                        <td className="border-r border-slate-200 font-black text-blue-700 p-3">강하게 청색이 짙어짐</td>
+                                        <td className="border-r border-slate-200 font-black text-red-700 p-3">강하게 청색이 짙어짐</td>
                                         <td className="font-bold text-red-500 p-3">약하게 적색이 짙어짐</td>
                                     </tr>
                                     <tr className="bg-white border-b border-slate-200">
@@ -2934,7 +2933,7 @@ if (masterKey === "7777") {
                     <div className="w-full h-full flex flex-col justify-center relative">
                         <div className="bg-white p-4 rounded-2xl border border-slate-200 w-full mb-3 text-center shadow-2xl shrink-0 z-10 hidden sm:block">
                             <h3 className="text-slate-900 font-black text-xl mb-1">{zoomedImage.title}</h3>
-                            <p className="text-blue-700 text-xs font-bold">{zoomedImage.desc}</p>
+                            <p className="text-red-700 text-xs font-bold">{zoomedImage.desc}</p>
                         </div>
                         {zoomedImage.url ? (
                             <div className="relative w-full h-[65vh] flex flex-col bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-slate-700">
@@ -2972,12 +2971,12 @@ if (masterKey === "7777") {
                                 </div>
                                 
                                 <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/80 backdrop-blur-md rounded-full px-5 py-2 flex items-center gap-6 z-[4020] shadow-[0_0_20px_rgba(0,0,0,0.5)] border border-slate-600">
-                                    <button onClick={(e) => { e.stopPropagation(); setImgScale(s => Math.max(1, s - 0.2)); }} className="text-white hover:text-blue-400 font-black text-2xl leading-none w-8 h-8 flex items-center justify-center">-</button>
+                                    <button onClick={(e) => { e.stopPropagation(); setImgScale(s => Math.max(1, s - 0.2)); }} className="text-white hover:text-red-400 font-black text-2xl leading-none w-8 h-8 flex items-center justify-center">-</button>
                                     <div className="flex flex-col items-center">
                                         <span className="text-white text-sm font-black min-w-[45px] text-center tracking-wider">{Math.round(imgScale * 100)}%</span>
-                                        <button onClick={(e) => { e.stopPropagation(); setImgScale(1); }} className="text-[10px] text-blue-400 font-bold hover:text-white mt-0.5">RESET</button>
+                                        <button onClick={(e) => { e.stopPropagation(); setImgScale(1); }} className="text-[10px] text-red-400 font-bold hover:text-white mt-0.5">RESET</button>
                                     </div>
-                                    <button onClick={(e) => { e.stopPropagation(); setImgScale(s => Math.min(5, s + 0.2)); }} className="text-white hover:text-blue-400 font-black text-2xl leading-none w-8 h-8 flex items-center justify-center">+</button>
+                                    <button onClick={(e) => { e.stopPropagation(); setImgScale(s => Math.min(5, s + 0.2)); }} className="text-white hover:text-red-400 font-black text-2xl leading-none w-8 h-8 flex items-center justify-center">+</button>
                                     
                                     {currentImgIndex >= 0 && (
                                         <>
@@ -3007,18 +3006,18 @@ if (masterKey === "7777") {
       {memoModal.isOpen && (
         <div className="fixed inset-0 bg-slate-900/80 z-[2000] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-2xl w-[400px] max-w-full shadow-2xl flex flex-col overflow-hidden border border-slate-200">
-            <div className="p-4 bg-indigo-600 flex justify-between items-center text-white">
+            <div className="p-4 bg-red-600 flex justify-between items-center text-white">
               <h3 className="font-bold flex items-center gap-2"><Edit3 size={18} /> {memoModal.code || '선택된 안료'} 메모 및 히스토리</h3>
-              <button onClick={() => setMemoModal({...memoModal, isOpen: false})} className="hover:text-red-200 transition-colors bg-indigo-700 p-1.5 rounded-full"><X size={16} /></button>
+              <button onClick={() => setMemoModal({...memoModal, isOpen: false})} className="hover:text-red-200 transition-colors bg-red-700 p-1.5 rounded-full"><X size={16} /></button>
             </div>
             <div className="p-5 flex flex-col gap-4 bg-slate-50">
               <div>
-                <label className="text-xs font-black text-indigo-800 mb-1.5 flex items-center gap-1"><Edit3 size={14}/> 조색 커스텀 메모</label>
+                <label className="text-xs font-black text-red-800 mb-1.5 flex items-center gap-1"><Edit3 size={14}/> 조색 커스텀 메모</label>
                 <textarea 
                     value={memoModal.text} 
                     onChange={e => setMemoModal({...memoModal, text: e.target.value})} 
                     placeholder="이 안료에 대한 특별한 조색 팁이나 주의사항을 자유롭게 적어두세요." 
-                    className="w-full border border-slate-300 p-3 rounded-lg text-sm text-slate-800 h-28 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner font-medium" 
+                    className="w-full border border-slate-300 p-3 rounded-lg text-sm text-slate-800 h-28 resize-none focus:outline-none focus:ring-2 focus:ring-red-500 shadow-inner font-medium" 
                 />
               </div>
               {memoModal.history.length > 0 && (
@@ -3037,7 +3036,7 @@ if (masterKey === "7777") {
                       else setToners(prev => prev.map(t => t.id === memoModal.id ? {...t, memo: memoModal.text} : t));
                       setMemoModal({...memoModal, isOpen: false});
                   }} 
-                  className="w-full bg-indigo-600 text-white py-3 rounded-xl font-black shadow-md hover:bg-indigo-700 transition-colors flex justify-center items-center gap-2"
+                  className="w-full bg-red-600 text-white py-3 rounded-xl font-black shadow-md hover:bg-red-700 transition-colors flex justify-center items-center gap-2"
               >
                 <Save size={18}/> 메모 저장하기
               </button>
@@ -3078,7 +3077,7 @@ if (masterKey === "7777") {
             <div className="p-6 flex flex-col gap-3 bg-slate-50">
                 <button onClick={handleCopyAllText} className="w-full bg-slate-800 text-white py-4 rounded-xl font-black shadow-lg hover:bg-slate-700 transition-all flex items-center justify-center gap-2 text-base mb-2 border-2 border-slate-600"><Copy size={20}/> 전체 텍스트 직접 복사하기</button>
                 <button onClick={handleShareKakao} className="w-full bg-[#FEE500] text-slate-900 py-3.5 rounded-xl font-black shadow-sm hover:bg-[#E5C100] transition-colors flex items-center justify-center gap-2"><MessageSquare size={18}/> 카카오톡 바로 전송하기</button>
-                <button onClick={handleShareSMS} className="w-full bg-blue-600 text-white py-3.5 rounded-xl font-black shadow-sm hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"><Send size={18}/> 문자(SMS) 앱 다이렉트 열기</button>
+                <button onClick={handleShareSMS} className="w-full bg-red-600 text-white py-3.5 rounded-xl font-black shadow-sm hover:bg-red-700 transition-colors flex items-center justify-center gap-2"><Send size={18}/> 문자(SMS) 앱 다이렉트 열기</button>
                 
                 <div className="flex gap-3 mt-1">
                     <button onClick={handleShareNaverMail} className="flex-1 bg-[#03C75A] hover:bg-[#02b350] text-white py-3.5 rounded-xl font-black shadow-md transition-colors flex items-center justify-center gap-1.5">
@@ -3147,13 +3146,13 @@ if (masterKey === "7777") {
         <div className="fixed inset-0 bg-slate-950/80 z-[1000] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
           <div className="bg-[#1e293b] rounded-2xl w-[800px] max-w-full h-[85vh] shadow-2xl flex flex-col overflow-hidden border border-slate-700">
             <div className="p-4 flex justify-between items-center border-b border-slate-700/50 bg-slate-900 shrink-0">
-              <h3 className="text-white font-bold flex items-center gap-2"><History size={18} className="text-blue-400" /> 현재 페이지 데이터 수정 내역 보기</h3>
+              <h3 className="text-white font-bold flex items-center gap-2"><History size={18} className="text-red-400" /> 현재 페이지 데이터 수정 내역 보기</h3>
               <button onClick={() => setIsSnapshotModalOpen(false)} className="text-slate-400 hover:text-white bg-slate-800 p-1.5 rounded-full transition-colors"><X size={16} /></button>
             </div>
                 <div className={`w-full md:w-1/3 border-b md:border-b-0 md:border-r border-slate-700/50 overflow-y-auto bg-slate-900/50 flex-col custom-scrollbar ${selectedSnapshot ? 'hidden md:flex' : 'flex'}`}>
                     {snapshots.length === 0 ? ( <div className="p-6 text-center text-slate-500 text-sm">확정된 기록이 없습니다.</div> ) : (
                         snapshots.map((snap, idx) => (
-                            <button key={snap.id} onClick={() => setSelectedSnapshot(snap)} className={`p-4 text-left border-b border-slate-800 transition-colors flex flex-col gap-1 ${selectedSnapshot?.id === snap.id ? 'bg-indigo-900/40 border-l-4 border-indigo-500' : 'hover:bg-slate-800'}`}>
+                            <button key={snap.id} onClick={() => setSelectedSnapshot(snap)} className={`p-4 text-left border-b border-slate-800 transition-colors flex flex-col gap-1 ${selectedSnapshot?.id === snap.id ? 'bg-red-900/40 border-l-4 border-red-500' : 'hover:bg-slate-800'}`}>
                                 <span className="text-xs text-slate-400 font-bold">{snap.dateStr}</span>
                                 <span className="text-white font-black text-sm">{snapshots.length - idx}차 확정 데이터</span>
                                 <span className="text-xs text-emerald-400 font-bold flex items-center"><CheckCircle size={12} className="mr-1"/> {snap.timestamp}</span>
@@ -3170,12 +3169,12 @@ if (masterKey === "7777") {
                             <h4 className="text-lg font-black text-white mb-4 flex items-center gap-2 border-b border-slate-700 pb-3"><Search size={20} className="text-yellow-400"/> 데이터 상세 보기 및 복원</h4>
                             <div className="bg-[#1e293b] p-4 rounded-xl border border-slate-700/50 mb-4 flex justify-between items-center"><span className="text-sm text-slate-300 font-bold">최종 혼합 총량</span><span className="text-xl font-black text-yellow-400">{selectedSnapshot.totalFinal}g</span></div>
                             <div className="mb-4">
-                                <h5 className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1 uppercase"><Layers size={14} className="text-blue-400"/> 베이스 코트 내역</h5>
+                                <h5 className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1 uppercase"><Layers size={14} className="text-red-400"/> 베이스 코트 내역</h5>
                                 <div className="space-y-2">
                                     {selectedSnapshot.base?.filter((t: any) => t.code).map((t: any, i: number) => (
                                         <div key={i} className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
                                             <div className="flex items-center gap-3"><span className="text-white font-bold text-sm">WT {t.code.replace('WT ', '')}</span><span className="text-xs text-slate-500 truncate max-w-[120px]">{TONER_DB[t.code]?.role || ''}</span></div>
-                                            <span className="text-blue-400 font-bold">{formatWeight(t.adjustedWeight)}g</span>
+                                            <span className="text-red-400 font-bold">{formatWeight(t.adjustedWeight)}g</span>
                                         </div>
                                     ))}
                                 </div>
@@ -3229,14 +3228,14 @@ if (masterKey === "7777") {
                                     </div>
                                 </div>
                             )}
-    <button onClick={() => restoreSnapshot(selectedSnapshot)} className="w-full bg-indigo-600 text-white font-black py-4 rounded-xl mt-4 hover:bg-indigo-500 shadow-[0_0_15px_rgba(79,70,229,0.4)] transition-all flex justify-center items-center gap-2 text-sm">
+    <button onClick={() => restoreSnapshot(selectedSnapshot)} className="w-full bg-red-600 text-white font-black py-4 rounded-xl mt-4 hover:bg-red-500 shadow-[0_0_15px_rgba(79,70,229,0.4)] transition-all flex justify-center items-center gap-2 text-sm">
         이 상태로 완벽하게 덮어쓰기 (복원)
     </button>
 
     {/* 🌟 현장 조색 막힘 해결 (구글 스마트 검색) */}
     <div className="mt-4 pt-4 border-t border-slate-200 flex flex-col gap-3">
         <div className="flex items-center gap-2">
-            <span className="text-xs font-black text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">
+            <span className="text-xs font-black text-red-700 bg-red-50 px-2.5 py-1 rounded-lg">
                 🔍 현장 조색 막힘 해결 (구글 스마트 검색)
             </span>
         </div>
@@ -3245,7 +3244,7 @@ if (masterKey === "7777") {
             id="smartSearchQuery"
             rows={2}
             placeholder="예: [현재 배합 데이터] 측면에서 바이올렛 톤을 줄이고 싶은데 정면 색감은 유지하고 싶어. 어떤 안료를 미세 조정해야 할까?"
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 resize-none leading-relaxed"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 resize-none leading-relaxed"
         />
 
         <button
@@ -3257,7 +3256,7 @@ if (masterKey === "7777") {
                 const finalSearchKeyword = `스피스헥커 조색 [${currentTonersSummary}] ${userQuery}`;
                 window.open(`https://www.google.com/search?q=${encodeURIComponent(finalSearchKeyword)}`, '_blank');
             }}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-3 rounded-xl transition-colors shadow-md text-xs flex items-center justify-center gap-2"
+            className="w-full bg-red-600 hover:bg-red-700 text-white font-black py-3 rounded-xl transition-colors shadow-md text-xs flex items-center justify-center gap-2"
         >
             <span>📷 현재 배합 데이터 첨부하여 구글에 질문하기</span>
         </button>
@@ -3334,7 +3333,7 @@ if (masterKey === "7777") {
                             <span className="text-xs text-slate-500">By. <b>{post.author}</b></span>
                             <div className="flex gap-3 text-xs font-bold text-slate-400">
                                 <span className="flex items-center gap-1 group-hover:text-emerald-600 transition-colors"><Eye size={14}/> {post.views}</span>
-                                <span className="flex items-center gap-1 hover:text-blue-600 transition-colors"><ThumbsUp size={14}/> {post.likes}</span>
+                                <span className="flex items-center gap-1 hover:text-red-600 transition-colors"><ThumbsUp size={14}/> {post.likes}</span>
                             </div>
                         </div>
                     </div>
@@ -3430,9 +3429,9 @@ if (masterKey === "7777") {
 
                     <div className="mt-6 flex flex-col gap-4">
                         <div className="flex-1">
-                            <h4 className="text-sm font-black text-slate-800 mb-2 flex items-center gap-1"><Sliders size={14} className="text-blue-500"/> 베이스 코트 배합</h4>
+                            <h4 className="text-sm font-black text-slate-800 mb-2 flex items-center gap-1"><Sliders size={14} className="text-red-500"/> 베이스 코트 배합</h4>
                             <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
-                                {viewingPost.baseFormula.map((t:any, i:number) => (<div key={i} className="flex justify-between items-center border-b border-slate-100 pb-2 last:border-0 last:pb-0"><span className="font-bold text-slate-700">{t.code}</span><span className="text-blue-600 font-black text-sm">{t.adjustedWeight}g</span></div>))}
+                                {viewingPost.baseFormula.map((t:any, i:number) => (<div key={i} className="flex justify-between items-center border-b border-slate-100 pb-2 last:border-0 last:pb-0"><span className="font-bold text-slate-700">{t.code}</span><span className="text-red-600 font-black text-sm">{t.adjustedWeight}g</span></div>))}
                             </div>
                         </div>
                         {viewingPost.isThreeCoat && (
@@ -3482,9 +3481,9 @@ if (masterKey === "7777") {
             </div>
             <div className="p-6 overflow-y-auto custom-scrollbar flex-1 bg-slate-50 space-y-8">
               
-              <div className="bg-blue-50 border border-blue-200 p-4 rounded-xl shadow-sm mb-6 flex flex-col sm:flex-row gap-3 items-center">
+              <div className="bg-red-50 border border-red-200 p-4 rounded-xl shadow-sm mb-6 flex flex-col sm:flex-row gap-3 items-center">
                   <div className="flex-1 w-full text-sm">
-                      <p className="font-black text-blue-800 mb-1">🔍 사전에 없는 용어가 궁금하신가요?</p>
+                      <p className="font-black text-red-800 mb-1">🔍 사전에 없는 용어가 궁금하신가요?</p>
                       <p className="text-slate-600 text-xs break-keep">아래 검색창에 궁금한 용어를 입력하고 엔터(Enter) 키를 치시면 바로 구글 검색 결과로 이동합니다.</p>
                       <div className="flex mt-2 shadow-sm">
                         <input 
@@ -3493,9 +3492,9 @@ if (masterKey === "7777") {
                             onKeyDown={(e) => { if (e.key === 'Enter') handleGoogleGlossarySearch(); }} 
                             type="text" 
                             placeholder="예: WT 303, 메탈릭 등 입력 후 엔터" 
-                            className="flex-1 p-2.5 border border-blue-300 rounded-l focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-sm" 
+                            className="flex-1 p-2.5 border border-red-300 rounded-l focus:outline-none focus:ring-2 focus:ring-red-500 font-bold text-sm" 
                         />
-                        <button onClick={handleGoogleGlossarySearch} className="bg-blue-600 hover:bg-blue-700 text-white px-5 rounded-r font-black text-sm flex items-center justify-center transition-colors"><Search size={16} className="mr-1.5"/> 검색</button>
+                        <button onClick={handleGoogleGlossarySearch} className="bg-red-600 hover:bg-red-700 text-white px-5 rounded-r font-black text-sm flex items-center justify-center transition-colors"><Search size={16} className="mr-1.5"/> 검색</button>
                       </div>
                   </div>
               </div>
@@ -3512,12 +3511,12 @@ if (masterKey === "7777") {
               </div>
               
               <div>
-                <h4 className="font-black text-blue-800 mb-3 border-b-2 border-blue-200 pb-1 text-lg">2. 반짝임과 빛의 성질</h4>
+                <h4 className="font-black text-red-800 mb-3 border-b-2 border-red-200 pb-1 text-lg">2. 반짝임과 빛의 성질</h4>
                 <ul className="space-y-4 text-sm text-slate-700">
-                  <li><span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold mr-2 shadow-sm">브릴리언트 / 광휘형 (Brilliant)</span><br/>일반적인 반짝임을 뛰어넘어, 눈이 부실 정도로 빛을 '쨍'하고 날카롭게 튕겨내는 엄청난 반사력을 뜻합니다. (비유: 일반 은분이 '은박지'라면, 브릴리언트는 '거울 조각'을 잘게 부숴놓은 것처럼 화려하게 반짝입니다.)</li>
-                  <li><span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold mr-2 shadow-sm">간섭 펄 (Interference Pearl)</span><br/>빛의 굴절을 이용해, 정면에서 볼 때와 옆에서 볼 때 색이 완전히 다르게 변신하는 카멜레온 같은 특수 펄입니다. (비유: 정면에서는 파란색으로 빛나다가, 고개를 돌려 옆에서 보면 빨간색으로 변하는 신비로운 가루입니다.)</li>
-                  <li className="bg-blue-50/50 p-2 rounded-lg border border-blue-100"><span className="bg-blue-500 text-white px-2 py-0.5 rounded font-bold mr-2 shadow-sm">착색 펄 (Tinted / Colored Pearl)</span><br/><span className="font-bold text-blue-900">하얀 진주 가루(마이카) 표면에 산화철 같은 색상을 미리 코팅(착색)해 둔 펄</span>입니다. 단순히 빛만 하얗게 튕겨내는 것이 아니라, 가루 자체가 색깔을 품고 있어서 도장면의 색감을 훨씬 깊고 묵직하고 화려하게 만들어줍니다.</li>
-                  <li><span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold mr-2 shadow-sm">정면 (15도) vs 측면 (45도/110도, 플롭)</span><br/>자동차 페인트는 빛을 받는 각도에 따라 색이 다릅니다.<br/>- 정면(15도): 차를 햇빛 아래서 똑바로 마주 보았을 때의 밝고 반짝이는 색상.<br/>- 측면(45도/110도): 시선을 비스듬히 돌리거나 그늘진 쪽에서 바라봤을 때 짙어지는 색상(섀도우).</li>
+                  <li><span className="bg-red-100 text-red-800 px-2 py-0.5 rounded font-bold mr-2 shadow-sm">브릴리언트 / 광휘형 (Brilliant)</span><br/>일반적인 반짝임을 뛰어넘어, 눈이 부실 정도로 빛을 '쨍'하고 날카롭게 튕겨내는 엄청난 반사력을 뜻합니다. (비유: 일반 은분이 '은박지'라면, 브릴리언트는 '거울 조각'을 잘게 부숴놓은 것처럼 화려하게 반짝입니다.)</li>
+                  <li><span className="bg-red-100 text-red-800 px-2 py-0.5 rounded font-bold mr-2 shadow-sm">간섭 펄 (Interference Pearl)</span><br/>빛의 굴절을 이용해, 정면에서 볼 때와 옆에서 볼 때 색이 완전히 다르게 변신하는 카멜레온 같은 특수 펄입니다. (비유: 정면에서는 파란색으로 빛나다가, 고개를 돌려 옆에서 보면 빨간색으로 변하는 신비로운 가루입니다.)</li>
+                  <li className="bg-red-50/50 p-2 rounded-lg border border-red-100"><span className="bg-red-500 text-white px-2 py-0.5 rounded font-bold mr-2 shadow-sm">착색 펄 (Tinted / Colored Pearl)</span><br/><span className="font-bold text-red-900">하얀 진주 가루(마이카) 표면에 산화철 같은 색상을 미리 코팅(착색)해 둔 펄</span>입니다. 단순히 빛만 하얗게 튕겨내는 것이 아니라, 가루 자체가 색깔을 품고 있어서 도장면의 색감을 훨씬 깊고 묵직하고 화려하게 만들어줍니다.</li>
+                  <li><span className="bg-red-100 text-red-800 px-2 py-0.5 rounded font-bold mr-2 shadow-sm">정면 (15도) vs 측면 (45도/110도, 플롭)</span><br/>자동차 페인트는 빛을 받는 각도에 따라 색이 다릅니다.<br/>- 정면(15도): 차를 햇빛 아래서 똑바로 마주 보았을 때의 밝고 반짝이는 색상.<br/>- 측면(45도/110도): 시선을 비스듬히 돌리거나 그늘진 쪽에서 바라봤을 때 짙어지는 색상(섀도우).</li>
                 </ul>
               </div>
 
@@ -3614,8 +3613,8 @@ if (masterKey === "7777") {
                                 </div>
                             )}
                             <div className="grid grid-cols-1 gap-3">
-                                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><h4 className="text-[11px] font-black text-indigo-600 mb-1 flex items-center gap-1"><BookOpen size={14}/> 일반 특성</h4><p className="text-sm font-medium text-slate-700">{lvl.desc}</p></div>
-                                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><h4 className="text-[11px] font-black text-blue-600 mb-1 flex items-center gap-1"><Eye size={14}/> 외관 변화</h4><p className="text-sm font-medium text-slate-700 whitespace-pre-line">{lvl.faceFlop}</p></div>
+                                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><h4 className="text-[11px] font-black text-red-600 mb-1 flex items-center gap-1"><BookOpen size={14}/> 일반 특성</h4><p className="text-sm font-medium text-slate-700">{lvl.desc}</p></div>
+                                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><h4 className="text-[11px] font-black text-red-600 mb-1 flex items-center gap-1"><Eye size={14}/> 외관 변화</h4><p className="text-sm font-medium text-slate-700 whitespace-pre-line">{lvl.faceFlop}</p></div>
                                 <div className="bg-red-50 p-4 rounded-xl border border-red-200 shadow-sm"><h4 className="text-[11px] font-black text-red-600 mb-1 flex items-center gap-1"><AlertTriangle size={14}/> 주의점</h4><p className="text-sm font-medium text-red-800">{lvl.warning}</p></div>
                             </div>
                         </div>
@@ -3659,7 +3658,7 @@ if (masterKey === "7777") {
       {isConfiguratorOpen && (
         <div className="fixed inset-0 bg-slate-950/98 z-[800] flex flex-col text-white font-sans select-none animate-in fade-in overflow-y-scroll custom-scrollbar">
           <header className="p-4 flex justify-between items-center bg-black/60 border-b border-slate-800 shrink-0 sticky top-0 z-40 backdrop-blur-md">
-            <h2 className="text-base font-black tracking-widest text-slate-300 uppercase flex items-center"><Beaker className="mr-2 text-indigo-500"/> 먼셀 컬러 믹싱 스튜디오 (Munsell Mixing Lab)</h2>
+            <h2 className="text-base font-black tracking-widest text-slate-300 uppercase flex items-center"><Beaker className="mr-2 text-red-500"/> 먼셀 컬러 믹싱 스튜디오 (Munsell Mixing Lab)</h2>
             <button onClick={() => setIsConfiguratorOpen(false)} className="p-2 bg-slate-800 hover:bg-red-600 rounded-full border border-slate-700 transition-colors"><X size={18}/></button>
           </header>
           <main className="flex-1 p-6 md:p-10 flex flex-col items-center relative bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800 via-slate-950 to-slate-950 overflow-x-hidden">
@@ -3698,7 +3697,7 @@ if (masterKey === "7777") {
 
                  <div className="w-full flex flex-col items-center justify-center h-[460px]">
                     {selectedWheelIndex !== null && MUNSELL_WHEEL_COLORS[selectedWheelIndex] ? (
-                        <div className="bg-slate-800 p-6 rounded-3xl border border-blue-500/50 shadow-[0_0_25px_rgba(59,130,246,0.3)] w-full max-w-[420px] h-[420px] flex flex-col justify-center text-center">
+                        <div className="bg-slate-800 p-6 rounded-3xl border border-red-500/50 shadow-[0_0_25px_rgba(59,130,246,0.3)] w-full max-w-[420px] h-[420px] flex flex-col justify-center text-center">
                             <h4 className="text-xl font-black text-white mb-6 flex items-center justify-center gap-3 shrink-0"><span className="w-6 h-6 rounded-full shadow-md border border-slate-400" style={{backgroundColor: MUNSELL_WHEEL_COLORS[selectedWheelIndex].hex}}></span>{MUNSELL_WHEEL_COLORS[selectedWheelIndex].name} ({MUNSELL_WHEEL_COLORS[selectedWheelIndex].symbol}) 배합 규격</h4>
                             <div className="flex justify-center items-center gap-6 bg-slate-900 py-8 px-4 rounded-xl border border-slate-700 w-full shrink-0 min-h-[140px]">
                                 {MIXING_DATA[MUNSELL_WHEEL_COLORS[selectedWheelIndex].symbol] ? (
@@ -3719,7 +3718,7 @@ if (masterKey === "7777") {
 
                  <div className="w-full flex flex-col items-center justify-center h-[460px]">
                     <div className="bg-[#111111] rounded-3xl p-6 border border-slate-800 shadow-2xl flex flex-col items-center w-full max-w-[420px] h-[420px] justify-center transition-all">
-                        <h4 className="text-xl font-black text-white mb-6 tracking-widest flex items-center shrink-0"><BookOpen className="mr-2 text-blue-400" size={20}/>RGB <span className="text-xs text-slate-500 ml-2 font-normal">Additive Color (빛의 혼합)</span></h4>
+                        <h4 className="text-xl font-black text-white mb-6 tracking-widest flex items-center shrink-0"><BookOpen className="mr-2 text-red-400" size={20}/>RGB <span className="text-xs text-slate-500 ml-2 font-normal">Additive Color (빛의 혼합)</span></h4>
                         <div className="w-60 h-60 relative shrink-0">
                             <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" style={{ backgroundColor: 'transparent' }}>
                                 <circle cx="75" cy="75" r="55" fill="#0000FF" style={{ mixBlendMode: 'screen' }} />
@@ -3752,7 +3751,7 @@ if (masterKey === "7777") {
                  </div>
 
                  <div className="w-full lg:col-span-2 flex flex-col items-center justify-center bg-slate-900/40 rounded-3xl border border-slate-800 shadow-xl p-6 md:p-10 mb-8">
-                    <h3 className="text-xl md:text-2xl font-black text-white mb-8 flex items-center bg-indigo-600 px-8 py-3 rounded-full shadow-[0_0_20px_rgba(79,70,229,0.5)]"><Beaker className="mr-3 text-white" size={24}/> AI 가상 조색 시뮬레이터 (물감 혼합 방울 떨어뜨리기)</h3>
+                    <h3 className="text-xl md:text-2xl font-black text-white mb-8 flex items-center bg-red-600 px-8 py-3 rounded-full shadow-[0_0_20px_rgba(79,70,229,0.5)]"><Beaker className="mr-3 text-white" size={24}/> AI 가상 조색 시뮬레이터 (물감 혼합 방울 떨어뜨리기)</h3>
                     
                     {(() => {
                         const simColor = getSimulatedColor(paletteDrops);
@@ -3766,7 +3765,7 @@ if (masterKey === "7777") {
                                             <div className="flex items-center gap-3 bg-slate-900 rounded-lg p-1 border border-slate-700">
                                                 <button onClick={() => setPaletteDrops(p => ({...p, [color]: Math.max(0, p[color as keyof typeof p] - 1)}))} className="w-8 h-8 flex items-center justify-center text-red-400 hover:bg-slate-800 rounded font-black">-</button>
                                                 <span className="text-white font-black w-4 text-center">{paletteDrops[color as keyof typeof paletteDrops]}</span>
-                                                <button onClick={() => setPaletteDrops(p => ({...p, [color]: p[color as keyof typeof p] + 1}))} className="w-8 h-8 flex items-center justify-center text-blue-400 hover:bg-slate-800 rounded font-black">+</button>
+                                                <button onClick={() => setPaletteDrops(p => ({...p, [color]: p[color as keyof typeof p] + 1}))} className="w-8 h-8 flex items-center justify-center text-red-400 hover:bg-slate-800 rounded font-black">+</button>
                                             </div>
                                         </div>
                                     ))}
@@ -3794,7 +3793,7 @@ if (masterKey === "7777") {
       {isChatOpen && (
         <div className="fixed inset-0 bg-slate-900/80 z-[4000] flex justify-end animate-in fade-in">
           <div className="bg-white w-full sm:w-[400px] h-full shadow-2xl flex flex-col slide-in-from-right-full duration-300">
-            <div className="p-4 bg-blue-600 flex justify-between items-center text-white shrink-0">
+            <div className="p-4 bg-red-600 flex justify-between items-center text-white shrink-0">
               <h3 className="font-bold flex items-center gap-2"><MessageSquare size={18}/> 현장 실시간 톡방</h3>
               <div className="flex items-center gap-1.5">
                 {selectedChatIds.length > 0 && (
@@ -3861,7 +3860,7 @@ if (masterKey === "7777") {
                     setIsChatOpen(false);
                     setSelectedChatIds([]);
                   }}
-                  className="hover:bg-blue-700 p-1.5 rounded-full transition-colors"
+                  className="hover:bg-red-700 p-1.5 rounded-full transition-colors"
                 >
                   <X size={16}/>
                 </button>
@@ -3917,7 +3916,7 @@ if (masterKey === "7777") {
                         className="w-4 h-4 accent-amber-500 cursor-pointer shrink-0"
                         title="선택 삭제용 체크박스"
                       />
-                      <div className={`p-3 rounded-xl shadow-sm text-sm font-bold ${isChecked ? 'ring-2 ring-amber-400 ' : ''}${isMe ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'}`}>
+                      <div className={`p-3 rounded-xl shadow-sm text-sm font-bold ${isChecked ? 'ring-2 ring-amber-400 ' : ''}${isMe ? 'bg-red-600 text-white rounded-tr-none' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'}`}>
                         {msg.text}
                       </div>
                       <button
@@ -3959,9 +3958,9 @@ if (masterKey === "7777") {
                 value={chatInput}
                 onChange={e => setChatInput(e.target.value)}
                 placeholder="메시지를 입력하세요..."
-                className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-blue-500 shadow-sm"
+                className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-red-500 shadow-sm"
               />
-              <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center justify-center transition-colors shadow-sm"><Send size={18}/></button>
+              <button type="submit" className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center justify-center transition-colors shadow-sm"><Send size={18}/></button>
             </form>
           </div>
         </div>
