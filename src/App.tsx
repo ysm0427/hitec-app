@@ -58,6 +58,12 @@ if (!TONER_DB['PP 901']) TONER_DB['PP 901'] = { role: '미세 실버 펄', type:
 // 🔄 가장 최신 패치(V2.9)의 날짜와 버전을 상단 배지에 자동 연동
 const PATCH_HISTORY = [
   {
+    version: "V3.0",
+    date: "2026.12.02",
+    title: "3사 통합 플랫폼(Water-Q · Spies Hecker · Glasurit) & 공통 톡방 구축",
+    details: "노루페인트 워터큐(Water-Q) 신규 구축, 글라슈리트 최신 UI·관리자 승인 이식, 3사 브랜드별 테마(틸그린/레드/블루) 통일 및 원클릭 스위처·3사 공통 실시간 톡방 통합 완료"
+  },
+  {
     version: "V2.9-01",
     date: "2026.11.06",
     title: "[1] 3중 철통 세션 킬러 강화",
@@ -145,7 +151,7 @@ const PATCH_HISTORY = [
 
 // 🔄 배열의 첫 번째(최신) 항목을 읽어와 상단 배지에 자동 반영
 
-const LAST_PATCH_DATE = "2026.11.06 (V2.9 시스템 최종 안정화 및 14대 기능 패치)";
+const LAST_PATCH_DATE = "2026.12.02 (V3.0 3사 통합 UI · 원클릭 이동 · 공통 실시간 톡방 패치)";
 
 const GUIDE_IMAGES: Record<string, any[]> = {
   theory: [
@@ -1576,11 +1582,11 @@ const handleCreatePost = async (e: React.FormEvent) => {
             </div>
             {/* 브랜드 간 전환 게이트 및 나이트 모드 버튼 (모바일/PC 공용) */}
             <div className="flex items-center gap-1.5 bg-red-950/70 p-1 rounded-xl border border-red-700 flex-wrap">
-              <button type="button" onClick={() => window.location.href = 'https://waterq-pro.vercel.app'} className="bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors">💧 Water-Q</button>
-              <button type="button" onClick={() => window.location.href = 'https://glasurit-pro.vercel.app'} className="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors">🦜 Glasurit</button>
+              <button type="button" onClick={() => window.location.href = 'https://waterq-pro.vercel.app'} className="bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors whitespace-nowrap shrink-0">💧 Water-Q</button>
+              <button type="button" onClick={() => window.location.href = 'https://glasurit-pro.vercel.app'} className="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors whitespace-nowrap shrink-0">🦜 Glasurit</button>
               <button
                 onClick={toggleLightMode}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors ${
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors whitespace-nowrap shrink-0 ${
                   isLightOn
                     ? 'bg-amber-500 hover:bg-amber-600 text-white'
                     : 'bg-red-950 hover:bg-red-900 text-yellow-300 border border-yellow-400/50'
@@ -3096,7 +3102,7 @@ if (masterKey === "7777") {
         <div className="fixed inset-0 bg-slate-900/80 z-[3000] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-2xl w-[720px] max-w-full shadow-2xl flex flex-col overflow-hidden border border-slate-200 max-h-[88vh]">
             <div className="p-4 bg-slate-800 flex justify-between items-center text-white shrink-0">
-              <h3 className="font-bold flex items-center gap-2"><Code size={18} /> Glasurit & Spies Hecker Pro 제작 과정 및 패치 내역</h3>
+              <h3 className="font-bold flex items-center gap-2"><Code size={18} /> Water-Q · Spies Hecker · Glasurit Pro 제작 과정 및 패치 내역</h3>
               <button onClick={() => setIsProcessOpen(false)} className="hover:text-red-200 transition-colors bg-slate-700 p-1.5 rounded-full"><X size={16} /></button>
             </div>
             
@@ -3112,7 +3118,7 @@ if (masterKey === "7777") {
               
               {/* 1. DB Architecture 안내 */}
               <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2 text-xs sm:text-[13px] leading-relaxed break-keep">
-                <h4 className="text-slate-800 font-bold">1. Spies Hecker DB Architecture (진행 상황)</h4>
+                <h4 className="text-slate-800 font-bold">1. Water-Q · Spies Hecker · Glasurit 통합 DB Architecture (진행 상황)</h4>
                 <p className="text-slate-600">현재 조색 관련 주요 알고리즘 및 데이터베이스 연동 작업이 순조롭게 진행 중입니다. 지속적인 업데이트를 통해 정확도를 높여가고 있습니다.</p>
               </div>
 
