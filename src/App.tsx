@@ -425,6 +425,36 @@ export default function App() {
     return false;
   });
 // ⏱️ 실시간 접속 타이머 및 상태
+
+  // 🔗 3사 통합 원클릭 승인 연동 (?uid= 파라미터 검증)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get('uid');
+    if (!uid) return;
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, "active_users", uid));
+        if (snap.exists()) {
+          const data: any = snap.data();
+          const profile = {
+            company: data.company || '',
+            location: data.location || '',
+            name: data.name || '',
+            age: data.age || '',
+            role: data.role || '작업자',
+            photo: data.photo || ''
+          };
+          localStorage.setItem('hitec_device_id', uid);
+          localStorage.setItem('hitec_saved_auth_profile', JSON.stringify(profile));
+          localStorage.setItem('hitec_auth_data', JSON.stringify({ timestamp: Date.now() }));
+          setAuthForm(profile);
+          setIsAuthorized(true);
+        }
+      } catch (e) {}
+      window.history.replaceState({}, '', window.location.pathname);
+    })();
+  }, []);
+
   const [sessionSeconds, setSessionSeconds] = useState(0);
 
   useEffect(() => {
@@ -1582,8 +1612,8 @@ const handleCreatePost = async (e: React.FormEvent) => {
             </div>
             {/* 브랜드 간 전환 게이트 및 나이트 모드 버튼 (모바일/PC 공용) */}
             <div className="flex items-center gap-1.5 bg-red-950/70 p-1 rounded-xl border border-red-700 flex-wrap">
-              <button type="button" onClick={() => window.location.href = 'https://waterq-pro.vercel.app'} className="bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors whitespace-nowrap shrink-0">💧 Water-Q</button>
-              <button type="button" onClick={() => window.location.href = 'https://glasurit-pro.vercel.app'} className="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors whitespace-nowrap shrink-0">🦜 Glasurit</button>
+              <button type="button" onClick={() => (() => { const u = localStorage.getItem('hitec_device_id') || ''; window.location.href = 'https://waterq-pro.vercel.app' + (u ? '?uid=' + encodeURIComponent(u) : ''); })()} className="bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors whitespace-nowrap shrink-0">💧 Water-Q</button>
+              <button type="button" onClick={() => (() => { const u = localStorage.getItem('hitec_device_id') || ''; window.location.href = 'https://glasurit-pro.vercel.app' + (u ? '?uid=' + encodeURIComponent(u) : ''); })()} className="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors whitespace-nowrap shrink-0">🦜 Glasurit</button>
               <button
                 onClick={toggleLightMode}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors whitespace-nowrap shrink-0 ${
