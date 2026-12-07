@@ -1895,9 +1895,9 @@ const handleCreatePost = async (e: React.FormEvent) => {
       const codeStr = targetColorCode.trim() || '미지정';
       const jobStr = jobDescription.trim() || '미입력';
       const noteStr = specialNotes.trim() || '-';
-      const rawPigment = parseFloat(totalFinalWeight) || 0;
+      const rawPigment = Number((parseFloat(totalFinalWeight) || 0).toFixed(1));
       const pigmentNumStr = Number.isInteger(rawPigment) ? String(rawPigment) : String(Number(rawPigment.toFixed(1)));
-      const rawClear = isClearCoatMode ? clearTotalGrams : 0;
+      const rawClear = isClearCoatMode ? Number((clearTotalGrams || 0).toFixed(1)) : 0;
       const clearNumStr = Number.isInteger(rawClear) ? String(rawClear) : String(Number(rawClear.toFixed(1)));
       const unitPrice = v16BrandUnitPrices['hitec'] || 0;
       const pigmentCost = Math.round(rawPigment * unitPrice);
@@ -1989,8 +1989,8 @@ const handleCreatePost = async (e: React.FormEvent) => {
       })();
       const monthKey = `${parsedMonthNum}월`;
       const adminNow = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
-      const rawPigment = parseFloat(totalFinalWeight) || 0;
-      const rawClear = isClearCoatMode ? clearTotalGrams : 0;
+      const rawPigment = Number((parseFloat(totalFinalWeight) || 0).toFixed(1));
+      const rawClear = isClearCoatMode ? Number((clearTotalGrams || 0).toFixed(1)) : 0;
       const unitPrice = v16BrandUnitPrices['hitec'] || 0;
       const clearUnitPrice = v16ClearUnitPrices?.[activeClearPresetKey] ?? 20.3;
       const clearPresetName = !isClearCoatMode
@@ -2092,8 +2092,8 @@ const handleCreatePost = async (e: React.FormEvent) => {
           const adminNow = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
           const authorName = adminNow ? '관리자' : ((typeof authForm !== 'undefined' && authForm?.name?.trim()) ? authForm.name.trim() : '현장 작업자');
           const authorLocation = adminNow ? '[총괄 관리자]' : ((typeof authForm !== 'undefined' && authForm?.location?.trim()) ? authForm.location.trim() : '지점');
-          const rawPigment = parseFloat(totalFinalWeight) || 0;
-          const rawClear = isClearCoatMode ? clearTotalGrams : 0;
+          const rawPigment = Number((parseFloat(totalFinalWeight) || 0).toFixed(1));
+          const rawClear = isClearCoatMode ? Number((clearTotalGrams || 0).toFixed(1)) : 0;
           const unitPrice = v16BrandUnitPrices['hitec'] || 0;
           const pigmentCost = Math.round(rawPigment * unitPrice);
           const clearUnitPrice = v16ClearUnitPrices?.[activeClearPresetKey] ?? 20.3;
@@ -2972,9 +2972,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
               <button onClick={() => setIsPearlGuideOpen(true)} className="flex-1 bg-purple-100 border border-purple-300 text-purple-900 py-3 rounded-xl text-sm font-black flex items-center justify-center hover:bg-purple-200 transition-colors shadow-md cursor-pointer">
                 <BookOpen size={16} className="mr-1.5" /> <span className="pointer-events-none">PP(분말) 가이드 열기</span>
               </button>
-              <button onClick={() => setIsProcessOpen(true)} className="flex-1 bg-slate-800 border border-slate-700 text-slate-300 py-3 rounded-xl text-sm font-black flex items-center justify-center hover:bg-slate-700 hover:text-white transition-colors shadow-md cursor-pointer">
-                <Code size={16} className="mr-1.5 text-slate-400 pointer-events-none" /> <span className="pointer-events-none">Pro 제작 과정 보기</span>
-              </button>
+
             </div>
           </div>
         </div>
@@ -4242,8 +4240,8 @@ if (masterKey === ADMIN_PASSWORD) {
                         <p className="text-sm text-slate-600 font-bold mb-1 break-keep mt-1">{post.spec}</p>
                         {((post as any).pigmentCost !== undefined || (post as any).clearCost !== undefined) && (
                             <div className="mt-1 mb-1.5 inline-flex flex-wrap items-center gap-2 bg-teal-50 border border-teal-200 text-teal-900 text-[11px] font-bold px-2.5 py-1 rounded-lg">
-                                <span>🎨 안료 {(post as any).pigmentGrams || 0}g (<b>{Number((post as any).pigmentCost || 0).toLocaleString()}원</b>)</span>
-                                <span>✨ 클리어 {(post as any).clearGrams || 0}g (<b>{Number((post as any).clearCost || 0).toLocaleString()}원</b>)</span>
+                                <span>🎨 안료 {Number(Number((post as any).pigmentGrams || 0).toFixed(1))}g (<b>{Number((post as any).pigmentCost || 0).toLocaleString()}원</b>)</span>
+                                <span>✨ 클리어 {Number(Number((post as any).clearGrams || 0).toFixed(1))}g (<b>{Number((post as any).clearCost || 0).toLocaleString()}원</b>)</span>
                             </div>
                         )}
                         
