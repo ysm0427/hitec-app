@@ -4199,7 +4199,7 @@ if (masterKey === ADMIN_PASSWORD) {
             </div>
             
             <div className="p-3 bg-white border-b border-slate-200 flex flex-col sm:flex-row justify-between gap-3 shrink-0">
-                <div className="flex gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+                <div className="flex gap-2 w-full sm:w-auto flex-wrap">
                     {['전체', ...Array.from(new Set(boardPosts.map(p => p.brand).filter(Boolean)))].map(b => (
                         <button key={b as string} onClick={() => setBoardBrandFilter(b as string)} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors whitespace-nowrap ${boardBrandFilter === b ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-300'}`}>{b as string}</button>
                     ))}
@@ -4737,27 +4737,21 @@ if (masterKey === ADMIN_PASSWORD) {
                 </select>
               )}
             </div>
-            {selectedChatIds.length > 0 && (
+                {selectedChatIds.length > 0 && (
                   <button
                     type="button"
                     onClick={async () => {
                       const myDeviceId = localStorage.getItem('hitec_device_id');
                       const selectedMsgs = chatMessages.filter((m: any) => selectedChatIds.includes(String(m.id)));
                       const hasOthersMsg = selectedMsgs.some((m: any) => {
-                        const isMyMsg = (m.senderDeviceId && m.senderDeviceId === myDeviceId) || (authForm?.name && m.sender?.includes(authForm.name));
+                        const isMyMsg = (m.senderDeviceId && m.senderDeviceId === myDeviceId) || (authForm?.name && m.sender === `${authForm?.location || ''} ${authForm?.name || ''}`.trim());
                         return !isMyMsg;
                       });
-
-                      if (hasOthersMsg) {
-                        const pw = prompt(`⛔ [관리자 권한 요청]\n다른 작업자의 글이 포함되어 있습니다.\n선택한 ${selectedChatIds.length}개 메시지를 영구 삭제하려면 관리자 코드를 입력하세요:`);
-                        if (pw !== ADMIN_PASSWORD) {
-                          if (pw !== null) alert("🚫 관리자 코드가 일치하지 않습니다.");
-                          return;
-                        }
-                      } else {
-                        if (!window.confirm(`선택한 ${selectedChatIds.length}개의 내 메시지를 영구 삭제하시겠습니까?`)) return;
+                      if (hasOthersMsg && !isAdminMode) {
+                        alert("⛔ 본인 또는 총괄 관리자만 메시지를 삭제할 수 있습니다.");
+                        return;
                       }
-
+                      if (!window.confirm(`선택한 ${selectedChatIds.length}개 메시지를 영구 삭제하시겠습니까?`)) return;
                       try {
                         await Promise.all(selectedChatIds.map((id) => deleteDoc(doc(db, "chat_messages", String(id)))));
                         setChatMessages((prev: any[]) => prev.filter((item: any) => !selectedChatIds.includes(String(item.id))));
@@ -4774,36 +4768,14 @@ if (masterKey === ADMIN_PASSWORD) {
                 )}
                 <button
                   type="button"
-                  onClick={async () => {
-                    const pw = prompt("⛔ [관리자 전체 삭제]\n톡방의 모든 대화 내용을 영구 삭제하려면 관리자 코드를 입력하세요:");
-                    if (pw !== ADMIN_PASSWORD) {
-                      if (pw !== null) alert("🚫 관리자 코드가 일치하지 않습니다.");
-                      return;
-                    }
-                    if (!window.confirm("정말 톡방의 모든 메시지를 영구 삭제하시겠습니까?")) return;
-                    try {
-                      const snap = await getDocs(collection(db, "chat_messages"));
-                      await Promise.all(snap.docs.map((d) => deleteDoc(doc(db, "chat_messages", d.id))));
-                      setChatMessages([]);
-                      setSelectedChatIds([]);
-                    } catch (err) {
-                      console.error("전체 삭제 에러:", err);
-                      alert("전체 삭제 중 오류가 발생했습니다.");
-                    }
-                  }}
-                  className="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-lg transition-colors"
-                >
-                  🗑️ 전체삭제
-                </button>
-                <button
-                  type="button"
                   onClick={() => {
                     setIsChatOpen(false);
                     setSelectedChatIds([]);
                   }}
-                  className="hover:bg-red-700 p-1.5 rounded-full transition-colors"
+                  className="hover:bg-red-700 p-1.5 rounded-full transition-colors shrink-0"
+                  title="톡방 닫기"
                 >
-                  <X size={16}/>
+                  <X size={18}/>
                 </button>
               </div>
             </div>
@@ -4844,6 +4816,7 @@ if (masterKey === ADMIN_PASSWORD) {
                       <span className="text-[9px] text-slate-400 font-medium">{timeString}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
+                      {(isAdminMode || (msg.senderDeviceId && msg.senderDeviceId === localStorage.getItem('hitec_device_id')) || (authForm?.name && msg.sender === `${authForm?.location || ''} ${authForm?.name || ''}`.trim())) && (
                       <input
                         type="checkbox"
                         checked={isChecked}
@@ -4857,6 +4830,7 @@ if (masterKey === ADMIN_PASSWORD) {
                         className="w-4 h-4 accent-amber-500 cursor-pointer shrink-0"
                         title="선택 삭제용 체크박스"
                       />
+                      )}
                       <div className={`p-3 rounded-xl shadow-sm text-sm font-bold ${isChecked ? 'ring-2 ring-amber-400 ' : ''}${isMe ? 'bg-red-600 text-white rounded-tr-none' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'}`}>
                         {msg.text}
                       </div>
