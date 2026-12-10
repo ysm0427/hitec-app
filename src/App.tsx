@@ -3,13 +3,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Sliders, Trash2, Plus, X, Maximize, Beaker, Sun, Target, Edit3, CheckCircle, MessageSquare, Send, Save, RefreshCw, Camera, AlertTriangle, Image as ImageIcon, Cloud, Layers, ChevronDown, ChevronUp, BookOpen, Share2, Zap, Search, FileSpreadsheet, History, Mail, Code, Calendar, Eye, ThumbsUp, QrCode, Smartphone, Monitor, Link, Check, Users, Lock, ShieldCheck, Briefcase, MapPin, UserCheck, Hash, ChevronLeft, ChevronRight, Loader2, Copy, Calculator, LogOut, Crown, BarChart3, Printer, HelpCircle, Activity, Shield, Palette } from 'lucide-react';
 import { TONER_DB, shortcuts, PEARL_LEVELS, OEM_COLORS } from './tonerDB';
 import { initializeApp } from "firebase/app";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, onSnapshot, getDoc, serverTimestamp } from "firebase/firestore";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, onSnapshot, getDoc } from "firebase/firestore";
 import ClearMixer from './components/ClearMixer';
 import VisualGuide from './components/VisualGuide';
+import { ToningGuideModal } from './components/ToningGuideModal';
 import ExcelSyncModal from './components/ExcelSyncModal';
-import MonthlyLedgerModal, { LedgerEntry } from './components/MonthlyLedgerModal';
 import AdminPanel from './components/AdminPanel';
-import ClearGuide from './components/ClearGuide';
 // Firebase 설정 및 초기화
 const firebaseConfig = {
   apiKey: "AIzaSyAaVn1BUqEhBNFLDuCMu9zy2VQpOdGHMvI",
@@ -55,16 +54,16 @@ if (!TONER_DB['PP 901']) TONER_DB['PP 901'] = { role: '미세 실버 펄', type:
 // 🔄 가장 최신 패치(V2.9)의 날짜와 버전을 상단 배지에 자동 연동
 const PATCH_HISTORY = [
   {
-    version: "2026.12.07 V3.5",
-    date: "2026.12.07",
+    version: "2026.12.06 V3.5",
+    date: "2026.12.06",
     title: "V3.5 통합 마스터 업데이트 (스텔스 관리자 · 시편 브랜드 배지 · 클리어 엑셀 v16 연동 · 모듈화)",
-    details: "① 3사(워터큐·스피스헥커·글라슈리트) 단일 active_users DB 통합 및 90초 하트비트(🟢 실접속중) 정밀 판정 ② 열쇠(🔒) 관리자(73046640) 스텔스 모드·단일 헤더 표기([총괄 관리자] 관리자)·작업자 개별 삭제 복구 ③ 지점별 팀 단톡방 자동 분리·관리자 지점 필터·닫기 버튼 가림 개선 ④ 안료/클리어 단가 전환 계산기 및 시편·배합 실시간 안료비·클리어비 자동 산출 ⑤ 완성형 엑셀 v16(A~P 16열·L/O열 #,##0 서식·차트 3종·결재란) 원클릭 다운로드 및 16열 1:1 복사 연동 ⑥ 검색 결과·시편 게시글(안료+클리어 포함) 클릭 시 백지화면 원천 차단"
+    details: "① 열쇠(🔒) 잠금 기반 관리자(73046640) 즉시 진입 및 일반 사용자 목록·로그 비공개 스텔스 모드 적용 ② 전체 작업자 목록·누적 횟수 유지 + 실시간 '● 접속중' 배지(visibilitychange/pagehide) 병기 ③ 시편 게시판 브랜드별 실제 등록 수량 배지 표시 및 관리자/작성자 DB 영구 삭제 ④ '화면 ON' 제거 및 '프로 제작 과정' 버튼 상단 이동 ⑤ 클리어 코트 스마트 배합기 3종 프리셋·세부 합계 표기 및 엑셀 v16 클리어 사용량·금액·10열 복사 연동 ⑥ 4개 핵심 컴포넌트 모듈화(ClearMixer, VisualGuide, ExcelSyncModal, AdminPanel)"
   },
   {
     version: "V3.4",
     date: "2026.12.04",
-    title: "차량 관리 엑셀 20회+ 수정·보완 · 전원 무료·무제한 & 엑셀 v16 단가취합 연동 (3사 공통)",
-    details: "※ 현장 최적의 적용을 위해 20회 이상 수정·보완을 진행한 버전입니다.\n① 전원 무료·무제한 버전 전환(유료 제한 전면 폐지) 및 최초 입장 시 '주 사용 페인트(안료)' 선택·직접 입력 + 하단 비공식 독립 도구 안내·필수 동의 체크박스 배치\n② 구석 자물쇠 아이콘 관리자 비밀번호 전용 진입 분리, 일반 사용자 UI 100% 유지(관리자 메뉴·모니터링 비노출, 참여자 목록에서 관리자 제외) & 관리자 전용 대시보드(지점 팀 방 현황, 실시간 Active vs 누적 PC·모바일·패드, 누적 접속 횟수·최근 접속 시간)\n③ 모바일·패드 화면 꺼짐(visibilitychange) 및 2.5분 무조작 시 실시간 활성 인원 즉시 제외(localStorage 보존, 화면 복귀 시 자동 복귀) & 쿨타임 기반 접속 로그 기록\n④ 지점별 팀 방 완전 격리(톡방·시편·참여자) 및 작업자 중복 로그인 방지(deviceId 단일 문서·배합 데이터 100% 보존)\n⑤ 차량입고현황_통합관리_2027년_v16.xlsx 연동(글라슈리트 기본값 0원, 뒤 4자리 통합 검색, 수리/교환/시편·판수 자동 인식, 상단 고정 요약, 1L·3L·5L 거래처 단가표 자동 취합 계산기, 월별 추세·총 판수 차트, A4 가로 1장 인쇄) & 쉽게 따라 하는 4단계 사용 가이드(총 가격÷총 용량(g) 원리 포함)"
+    title: "현장 20회+ 최적화 · 전원 무료·무제한 · 관리자 전용 분리 & 엑셀 v16 단가취합 연동 (3사 공통)",
+    details: "※ 현장 최적의 적용을 위해 20회 이상 수정·보완을 진행한 버전입니다.\n① 전원 무료·무제한 버전 전환(유료 제한 전면 폐지) 및 최초 입장 시 '주 사용 페인트(안료)' 선택·직접 입력 + 하단 비공식 독립 도구 안내·필수 동의 체크박스 배치\n② 구석 자물쇠 아이콘 관리자 비밀번호 전용 진입 분리, 일반 사용자 UI 100% 유지(관리자 메뉴·모니터링 비노출, 참여자 목록에서 관리자 제외) & 관리자 전용 대시보드(지점 팀 방 현황, 실시간 Active vs 누적 PC·모바일·패드, 누적 접속 횟수·최근 접속 시간)\n③ 모바일·패드 화면 꺼짐(visibilitychange) 및 2.5분 무조작 시 실시간 활성 인원 즉시 제외(localStorage 보존, 화면 복귀 시 자동 복귀) & 쿨타임 기반 접속 로그 기록\n④ 지점별 팀 방 완전 격리(톡방·시편·참여자) 및 작업자 중복 로그인 방지(deviceId 단일 문서·배합 데이터 100% 보존)\n⑤ 차량입고현황_통합관리_2027년_v16.xlsx 연동(글라슈리트 기본값 0원, 뒤 4자리 통합 검색, 수리/교환/시편·판수 자동 인식, 상단 고정 요약, 1L·3L·5L 거래처 단가표 자동 취합 계산기, 월별 추세·총 판수 차트, A4 가로 1장 인쇄) & 눈높이 4단계 사용 가이드(총 가격÷총 용량(g) 원리 포함)"
   },
   {
     version: "V3.3",
@@ -178,7 +177,7 @@ const PATCH_HISTORY = [
 
 // 🔄 배열의 첫 번째(최신) 항목을 읽어와 상단 배지에 자동 반영
 
-const LAST_PATCH_DATE = "2026.12.07 (V3.5 스텔스 관리자 · 실접속중 배지 · 시편 수량배지 · 클리어 엑셀 v16 11열 연동)";
+const LAST_PATCH_DATE = "2026.12.06 (V3.5 통합 마스터 업데이트)";
 
 const GUIDE_IMAGES: Record<string, any[]> = {
   theory: [
@@ -435,7 +434,6 @@ interface BoardPost {
   id: number; brand: string; code: string; date: string; likes: number; views: number; author: string; spec: string;
   baseFormula: any[]; pearlFormula: any[]; isThreeCoat: boolean; images: string[]; deletedImages?: { url: string; deletedAt: number }[]; 
   isCandyCoat?: boolean; candyCode?: string; candyAdditive?: string; candyClear?: string; candyHardener?: string; candyThinner?: string;
-  vehicleNumber?: string; carModel?: string;
   isClearCoat?: boolean; clearCode?: string; clearWeight?: string; hardenerCode?: string; hardenerWeight?: string; thinnerCode?: string; thinnerWeight?: string;
 }
 
@@ -630,12 +628,6 @@ export default function App() {
     hitec: 160,
     glasurit: 0 // v16 확정: 글라슈리트 기본값 0원
   });
-  const [v16ClearUnitPrices, setV16ClearUnitPrices] = useState<{ main: number; sub1: number; sub2: number }>({
-    main: 20.3,
-    sub1: 27.1,
-    sub2: 30.2
-  });
-  const [activeClearPresetKey, setActiveClearPresetKey] = useState<'main' | 'sub1' | 'sub2'>('main');
   const isAuthFormValid = authForm.company.trim() !== '' && authForm.location.trim() !== '' && authForm.name.trim() !== '' && String(authForm.age).trim() !== '' && resolvedMainPaint !== '' && agreedTerms;
   
   const [isApproving, setIsApproving] = useState(false);
@@ -661,7 +653,6 @@ export default function App() {
   // 💬 실시간 톡방 관련 상태 (최상단으로 이동)
   const [chatMessages, setChatMessages] = useState<any[]>([]);
   const [selectedChatIds, setSelectedChatIds] = useState<string[]>([]);
-  const [adminChatBranchFilter, setAdminChatBranchFilter] = useState<string>('ALL');
   const [chatInput, setChatInput] = useState("");
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -704,10 +695,10 @@ export default function App() {
       localStorage.setItem('hitec_device_id', deviceId);
     }
     const adminProfile = {
-      company: '본사 관리',
-      location: '총괄 관리자',
-      name: '관리자',
-      age: '40',
+      company: authForm.company?.trim() || '본사 관리',
+      location: authForm.location?.trim() || '관리자실',
+      name: authForm.name?.trim() || '총괄관리자',
+      age: authForm.age || '40',
       role: '관리자',
       mainPaint: resolvedMainPaint || '스피스헥커',
       photo: authForm.photo || ''
@@ -718,20 +709,10 @@ export default function App() {
     setIsAdminMode(true);
     setAuthForm(adminProfile);
     try {
-      await setDoc(doc(db, "active_users", deviceId), {
-        ...adminProfile,
-        brand: adminProfile.company,
-        branch: adminProfile.location,
-        device: detectDeviceCategory(),
-        isAdmin: true,
-        stealth: true,
-        isActive: true,
-        forceLogout: false,
-        connectedAt: Date.now(),
-        lastActiveAt: Date.now(),
-        lastLoginAt: Date.now(),
-        date: new Date().toLocaleString('ko-KR')
-      }, { merge: true });
+      const existingAdminDoc = await getDoc(doc(db, "active_users", deviceId));
+      if (existingAdminDoc.exists() && existingAdminDoc.data()?.isAdmin) {
+        await deleteDoc(doc(db, "active_users", deviceId));
+      }
     } catch (err) {}
     setIsAdminPwModalOpen(false);
     setAdminPwInput('');
@@ -835,7 +816,7 @@ export default function App() {
     const q = collection(db, "chat_messages");
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const myBranch = (authForm?.location || '').trim();
-      const adminFlag = localStorage.getItem('hitec_is_admin') === 'true';
+      const adminFlag = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
       const msgs = snapshot.docs
         .map((docItem) => ({ id: docItem.id, ...docItem.data() }))
         .filter((m: any) => adminFlag || !myBranch || !m.branch || m.branch === myBranch)
@@ -985,13 +966,11 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
     const IDLE_LIMIT_MS = 150000; // 2분 30초 무조작 시 모바일/패드 활성 제외
 
     const markActiveStatus = async (active: boolean) => {
-      if (!myDocRef) return;
+      if (!myDocRef || isAdminMode || localStorage.getItem('hitec_is_admin') === 'true') return;
       isCurrentlyActive = active;
       try {
         await setDoc(myDocRef, {
-          isOnline: active,
           isActive: active,
-          lastActive: serverTimestamp(),
           ...(active ? { lastActiveAt: Date.now() } : { lastInactiveAt: Date.now() })
         }, { merge: true });
       } catch (e) {}
@@ -1004,7 +983,6 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
         markActiveStatus(true);
       }
       if (idleTimer) clearTimeout(idleTimer);
-      clearInterval(heartbeatInterval);
       idleTimer = setTimeout(() => {
         markActiveStatus(false);
       }, IDLE_LIMIT_MS);
@@ -1037,7 +1015,8 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
         updateLastLogin = true;
       }
 
-      const adminFlag = localStorage.getItem('hitec_is_admin') === 'true' || currentProfile.role === '관리자';
+      const adminFlag = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true' || currentProfile.role === '관리자';
+      if (adminFlag) { return; }
       const paintVal = (currentProfile.mainPaint === '직접 입력' ? currentProfile.customMainPaint : currentProfile.mainPaint) || '스피스헥커';
       const publicIp = await fetchPublicIp();
 
@@ -1055,9 +1034,7 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
         device: deviceType,
         ...(publicIp ? { ip: publicIp } : {}),
         isAdmin: adminFlag,
-        isOnline: document.visibilityState !== 'hidden' || deviceType === 'PC',
         isActive: document.visibilityState !== 'hidden' || deviceType === 'PC',
-        lastActive: serverTimestamp(),
         lastActiveAt: nowMs,
         loginCount: nextLoginCount,
         ...(updateLastLogin || !existingSnap?.data()?.lastLoginKor ? { lastLoginAt: nowMs, lastLoginKor: nowKor } : {}),
@@ -1073,26 +1050,24 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
     const handleBeforeUnload = () => {};
     window.addEventListener('beforeunload', handleBeforeUnload);
 
-    const heartbeatInterval = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        markActiveStatus(true);
-      }
-    }, 30000);
-
     const handleVisibilityChange = () => {
-      const devCat = detectDeviceCategory();
       if (document.visibilityState === 'hidden') {
-        if (devCat === '모바일' || devCat === '패드') {
-          markActiveStatus(false);
-        }
+        markActiveStatus(false);
       } else if (document.visibilityState === 'visible') {
         markActiveStatus(true);
         resetIdleTimer();
       }
     };
-    const handlePageHide = () => { const d = detectDeviceCategory(); if (d === '모바일' || d === '패드') markActiveStatus(false); };
+    const handlePageHide = () => {
+      markActiveStatus(false);
+    };
+    const handlePageShow = () => {
+      markActiveStatus(true);
+      resetIdleTimer();
+    };
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
     const activityEvents = ['touchstart', 'click', 'keydown', 'scroll'];
     activityEvents.forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
 
@@ -1101,11 +1076,7 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
         const d = docItem.data();
         const dev = d.device || 'PC';
         const isMobOrPad = dev === '모바일' || dev === '패드' || dev === 'Mobile';
-        const rawLastActive = d.lastActive && typeof d.lastActive.toMillis === 'function'
-          ? d.lastActive.toMillis()
-          : Number(d.lastActive || d.lastActiveAt || d.connectedAt || 0);
-        const onlineFlag = d.isOnline !== undefined ? d.isOnline === true : d.isActive !== false;
-        const activeNow = onlineFlag && (Date.now() - rawLastActive <= 90000);
+        const activeNow = d.isActive !== false && (!isMobOrPad || (Date.now() - Number(d.lastActiveAt || d.connectedAt || 0) < 180000));
         return {
           id: docItem.id,
           brand: d.brand || d.company || '미입력',
@@ -1129,20 +1100,28 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
       setAllRawUsers(allDocs.sort((a, b) => b.lastLoginAt - a.lastLoginAt));
 
       const myBranch = (authForm?.location || '').trim();
+      const adminFlagNow = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
       const visibleUsers = allDocs.filter(u => {
-        if (u.isAdmin) return false;
+        if (u.isAdmin || u.role === '관리자') return false;
+        if (!adminFlagNow && myBranch && u.branch !== myBranch) return false;
         return true;
       });
 
       const userMap = new Map();
       visibleUsers.forEach(u => {
         const key = `${u.branch}_${u.name}`;
-        if (!userMap.has(key) || userMap.get(key).connectedAt < u.connectedAt) {
+        const prev = userMap.get(key);
+        if (!prev) {
           userMap.set(key, u);
+        } else {
+          const mergedCount = Math.max(prev.loginCount || 1, u.loginCount || 1);
+          const mergedActive = prev.isActive || u.isActive;
+          const newer = (u.lastLoginAt || u.connectedAt) >= (prev.lastLoginAt || prev.connectedAt) ? u : prev;
+          userMap.set(key, { ...newer, loginCount: mergedCount, isActive: mergedActive });
         }
       });
       const liveUsers = Array.from(userMap.values());
-      liveUsers.sort((a, b) => b.connectedAt - a.connectedAt);
+      liveUsers.sort((a, b) => (Number(b.isActive) - Number(a.isActive)) || ((b.lastLoginAt || b.connectedAt) - (a.lastLoginAt || a.connectedAt)));
       setAuthorizedUsers(liveUsers);
     });
 
@@ -1151,16 +1130,17 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
       activityEvents.forEach(ev => window.removeEventListener(ev, resetIdleTimer));
       unsubscribe();
     };
-  }, [isAuthorized, authForm.role, authForm.name, authForm.location]);
+  }, [isAuthorized, isAdminMode, authForm.role, authForm.name, authForm.location]);
 // 📋 현장 공유 게시판 실시간 동기화 (타입 에러 방어 코드 적용)
   useEffect(() => {
     const q = collection(db, "community_posts");
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const myBranch = (authForm?.location || '').trim();
-      const adminFlag = localStorage.getItem('hitec_is_admin') === 'true';
+      const adminFlag = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
       const posts = snapshot.docs
         .map(docItem => ({ id: docItem.id, ...docItem.data() }))
         .filter((p: any) => adminFlag || !myBranch || !p.branch || p.branch === myBranch)
@@ -1168,7 +1148,7 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
       setBoardPosts(posts as any);
   });
   return () => unsubscribe();
-}, []);
+}, [isAuthorized, isAdminMode, authForm.location]);
 // 🔔 새 톡방 메시지 수신 알림음 (기기 미디어 볼륨 연동)
 const playChatNotificationSound = () => {
   try {
@@ -1200,10 +1180,9 @@ const handleSendChatMessage = async (e: React.FormEvent) => {
   if (!chatInput || !chatInput.trim()) return;
 
   try {
-    const adminNow = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
-    const senderName = adminNow ? '관리자' : ((typeof authForm !== 'undefined' && authForm?.name) ? authForm.name : '현장 작업자');
-    const senderRole = adminNow ? '관리자' : ((typeof authForm !== 'undefined' && authForm?.role) ? authForm.role : '작업자');
-    const senderLocation = adminNow ? '[총괄 관리자]' : ((typeof authForm !== 'undefined' && authForm?.location) ? authForm.location : '지점');
+    const senderName = (typeof authForm !== 'undefined' && authForm?.name) ? authForm.name : '현장 작업자';
+    const senderRole = (typeof authForm !== 'undefined' && authForm?.role) ? authForm.role : '작업자';
+    const senderLocation = (typeof authForm !== 'undefined' && authForm?.location) ? authForm.location : '지점';
 
 await addDoc(collection(db, "chat_messages"), {
         sender: `${senderLocation} ${senderName}`,
@@ -1227,9 +1206,8 @@ const handleCreatePost = async (e: React.FormEvent) => {
   }
 
   try {
-    const adminNow = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
-    const authorName = adminNow ? '관리자' : ((typeof authForm !== 'undefined' && authForm?.name) ? authForm.name : '현장 작업자');
-    const authorLocation = adminNow ? '[총괄 관리자]' : ((typeof authForm !== 'undefined' && authForm?.location) ? authForm.location : '지점');
+    const authorName = (typeof authForm !== 'undefined' && authForm?.name) ? authForm.name : '현장 작업자';
+    const authorLocation = (typeof authForm !== 'undefined' && authForm?.location) ? authForm.location : '지점';
     const colorCodeVal = '일반';
 
     await addDoc(collection(db, "community_posts"), {
@@ -1294,6 +1272,30 @@ const handleCreatePost = async (e: React.FormEvent) => {
   const [activeTab, setActiveTab] = useState<'WT'|'PP'|'CANDY'>('WT');
   
   const [isGlossaryModalOpen, setIsGlossaryModalOpen] = useState(false);
+  const [isToningGuideOpen, setIsToningGuideOpen] = useState(false);
+  const [pinnedTonerMemos, setPinnedTonerMemos] = useState<Record<string, string>>(() => {
+    try {
+      const saved = localStorage.getItem('hitec_pinned_toner_memos');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [pinnedMemoInput, setPinnedMemoInput] = useState('');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('hitec_pinned_toner_memos', JSON.stringify(pinnedTonerMemos));
+    } catch {}
+  }, [pinnedTonerMemos]);
+
+  const isWT144 = (code?: string) => !!code && code.replace(/\s+/g, '').toUpperCase() === 'WT144';
+
+  const openTonerMemoModal = (id: string, code: string, isPearl: boolean, textValue: string, history: string[]) => {
+    const normalizedCode = (code || '').trim();
+    setPinnedMemoInput(normalizedCode ? (pinnedTonerMemos[normalizedCode] || '') : '');
+    setMemoModal({ isOpen: true, id, code: normalizedCode, isPearl, text: textValue, history });
+  };
   const [isProcessOpen, setIsProcessOpen] = useState(false);
   const [hasUnreadUpdate, setHasUnreadUpdate] = useState(() => {
     try {
@@ -1305,20 +1307,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
   
   const [isBoardOpen, setIsBoardOpen] = useState(false); 
   const [isShareModalOpen, setIsShareModalOpen] = useState(false); 
-  const [isExcelModalOpen, setIsExcelModalOpen] = useState(false);
-  const [isExcelPwModalOpen, setIsExcelPwModalOpen] = useState(false);
-  const [excelPwInput, setExcelPwInput] = useState('');
-  const [excelPwError, setExcelPwError] = useState('');
-  const [isLedgerPopupOpen, setIsLedgerPopupOpen] = useState(false);
-  const [ledgerActiveMonth, setLedgerActiveMonth] = useState<string>(() => `${new Date().getMonth() + 1}월`);
-  const [monthlyLedger, setMonthlyLedger] = useState<Record<string, LedgerEntry[]>>(() => {
-    try {
-      const raw = localStorage.getItem('hitec_monthly_ledger_v16');
-      return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
-    }
-  }); 
+  const [isExcelModalOpen, setIsExcelModalOpen] = useState(false); 
   const [viewingPost, setViewingPost] = useState<any>(null); 
   const [isEditingPost, setIsEditingPost] = useState(false);
   const [editPostForm, setEditPostForm] = useState({ brand: '', code: '', spec: '' });
@@ -1796,7 +1785,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
   const clearTotalGrams = (parseFloat(clearWeight) || 0) + (parseFloat(hardenerWeight) || 0) + (parseFloat(thinnerWeight) || 0);
 
   const handleCopyExcelTemplate = () => {
-      const headers = ['등록 날짜', '차량 번호', '브랜드/차종', '컬러코드', '작업내용', '특이사항', '도료 브랜드', '총 사용량', '배합 보기'];
+      const headers = ['날짜', '차량번호', '작업자', '차종', '컬러코드', '작업내용', '특이사항', '도료브랜드', '안료(g)', '클리어(g)'];
       const thStyle = 'background-color:#fce7f3;color:#831843;font-weight:bold;text-align:center;border:1px solid #94a3b8;padding:6px 10px;';
       const tdStyle = 'border:1px solid #cbd5e1;padding:4px 8px;';
       const numTdStyle = 'border:1px solid #cbd5e1;padding:4px 8px;text-align:right;mso-number-format:"#,##0.##";';
@@ -1813,25 +1802,20 @@ const handleCreatePost = async (e: React.FormEvent) => {
       const rightRows: Record<number, { type: 'header' | 'searchInput' | 'searchVal' | 'summary' | 'total'; label: string; formula: string }> = {
           1: { type: 'header', label: '🔍 차량번호 검색기', formula: '' },
           2: { type: 'searchInput', label: '검색어 (뒤 4자리)', formula: '' },
-          3: { type: 'searchVal', label: '입고일', formula: '=IF(L2="","",IFERROR(INDEX(A2:A500,MATCH("*"&L2&"*",B2:B500,0)),"미등록"))' },
-          4: { type: 'searchVal', label: '차종/코드', formula: '=IF(L2="","",IFERROR(INDEX(C2:C500,MATCH("*"&L2&"*",B2:B500,0))&" / "&INDEX(D2:D500,MATCH("*"&L2&"*",B2:B500,0)),"-"))' },
-          5: { type: 'searchVal', label: '도료/사용량', formula: '=IF(L2="","",IFERROR(INDEX(G2:G500,MATCH("*"&L2&"*",B2:B500,0))&" / "&INDEX(H2:H500,MATCH("*"&L2&"*",B2:B500,0))&"g","-"))' },
-          6: { type: 'searchVal', label: '배합 보기', formula: '=IF(L2="","",IFERROR(INDEX(I2:I500,MATCH("*"&L2&"*",B2:B500,0)),"-"))' },
-          8: { type: 'header', label: '📊 월별 요약 현황', formula: '' },
-          9: { type: 'summary', label: '총 입고 대수', formula: '=COUNTA(B2:B500)' },
-          10: { type: 'summary', label: '워터큐 건수', formula: '=COUNTIF(G2:G500,"워터큐")' },
-          11: { type: 'summary', label: '워터큐 사용량(g)', formula: '=SUMIF(G2:G500,"워터큐",H2:H500)' },
-          12: { type: 'summary', label: '스피스헥커 건수', formula: '=COUNTIF(G2:G500,"스피스헥커")' },
-          13: { type: 'summary', label: '스피스헥커 사용량(g)', formula: '=SUMIF(G2:G500,"스피스헥커",H2:H500)' },
-          14: { type: 'summary', label: '글라슈리트 건수', formula: '=COUNTIF(G2:G500,"글라슈리트")' },
-          15: { type: 'summary', label: '글라슈리트 사용량(g)', formula: '=SUMIF(G2:G500,"글라슈리트",H2:H500)' },
-          16: { type: 'total', label: '전체 총 사용량(g)', formula: '=SUM(H2:H500)' }
+          3: { type: 'searchVal', label: '입고일', formula: '=IF(M2="","",IFERROR(INDEX(A2:A500,MATCH("*"&M2&"*",B2:B500,0)),"미등록"))' },
+          4: { type: 'searchVal', label: '작업자/차종', formula: '=IF(M2="","",IFERROR(INDEX(C2:C500,MATCH("*"&M2&"*",B2:B500,0))&" / "&INDEX(D2:D500,MATCH("*"&M2&"*",B2:B500,0)),"-"))' },
+          5: { type: 'searchVal', label: '도료/안료/클리어', formula: '=IF(M2="","",IFERROR(INDEX(H2:H500,MATCH("*"&M2&"*",B2:B500,0))&" / "&INDEX(I2:I500,MATCH("*"&M2&"*",B2:B500,0))&"g / "&INDEX(J2:J500,MATCH("*"&M2&"*",B2:B500,0))&"g","-"))' },
+          7: { type: 'header', label: '📊 월별 요약 현황', formula: '' },
+          8: { type: 'summary', label: '총 입고 대수', formula: '=COUNTA(B2:B500)' },
+          9: { type: 'summary', label: '워터큐 건수 / 안료(g)', formula: '=COUNTIF(H2:H500,"워터큐")&"건 / "&SUMIF(H2:H500,"워터큐",I2:I500)&"g"' },
+          10: { type: 'summary', label: '스피스헥커 건수 / 안료(g)', formula: '=COUNTIF(H2:H500,"스피스헥커")&"건 / "&SUMIF(H2:H500,"스피스헥커",I2:I500)&"g"' },
+          11: { type: 'summary', label: '글라슈리트 건수 / 안료(g)', formula: '=COUNTIF(H2:H500,"글라슈리트")&"건 / "&SUMIF(H2:H500,"글라슈리트",I2:I500)&"g"' },
+          12: { type: 'total', label: '전체 안료(g) / 클리어(g)', formula: '=SUM(I2:I500)&"g / "&SUM(J2:J500)&"g"' }
       };
 
       const htmlRows: string[] = [];
       const plainRows: string[] = [];
 
-      // Row 1: A1:I1 헤더 + J1 공백 + K1:L1 검색기 제목
       htmlRows.push(
           '<tr>' +
           headers.map(h => `<th style="${thStyle}">${h}</th>`).join('') +
@@ -1841,9 +1825,9 @@ const handleCreatePost = async (e: React.FormEvent) => {
       );
       plainRows.push([...headers, '', rightRows[1].label, ''].join('\t'));
 
-      // Rows 2..30
       for (let r = 2; r <= 30; r++) {
           const leftHtml =
+              `<td style="${tdStyle}text-align:center;"></td>` +
               `<td style="${tdStyle}text-align:center;"></td>` +
               `<td style="${tdStyle}text-align:center;"></td>` +
               `<td style="${tdStyle}"></td>` +
@@ -1852,9 +1836,9 @@ const handleCreatePost = async (e: React.FormEvent) => {
               `<td style="${tdStyle}"></td>` +
               `<td style="${tdStyle}text-align:center;"></td>` +
               `<td style="${numTdStyle}"></td>` +
-              `<td style="${tdStyle}text-align:center;"></td>` +
+              `<td style="${numTdStyle}"></td>` +
               `<td style="${spacerStyle}"></td>`;
-          const leftPlain = ['', '', '', '', '', '', '', '', '', ''];
+          const leftPlain = ['', '', '', '', '', '', '', '', '', '', ''];
 
           const rr = rightRows[r];
           let rightHtml = '<td></td><td></td>';
@@ -1884,41 +1868,22 @@ const handleCreatePost = async (e: React.FormEvent) => {
 
       const htmlText = `<meta charset="utf-8"><table style="border-collapse:collapse;font-family:'맑은 고딕',sans-serif;font-size:10pt;">${htmlRows.join('')}</table>`;
       const plainText = plainRows.join('\n');
-      copyRichExcelToClipboard(htmlText, plainText, "✅ 월별 차량 입고 현황 + 차량번호 검색기 기본 양식(A1~L30 수식·서식 포함)이 복사되었습니다!\n엑셀 A1 셀에 바로 붙여넣기(Ctrl+V) 하세요.");
+      copyRichExcelToClipboard(htmlText, plainText, "✅ 엑셀 v16 기본 양식(10열 A~J + 검색기·요약 수식틀)이 복사되었습니다!\n엑셀 A1 셀에 바로 붙여넣기(Ctrl+V) 하세요.");
   };
 
   const handleDirectExcelCopy = async () => {
       const brandName = '스피스헥커';
-      const shareUrl = generateSyncUrl();
       const dateStr = formatKoreanDateWithDay(registrationDate);
       const vehStr = vehicleNumber.trim() || '미입력';
-      const adminNow = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
-      const workerStr = adminNow ? '[총괄 관리자] 관리자' : (authForm?.name?.trim() || '작업자');
+      const workerStr = authForm?.name?.trim() || '작업자';
       const carStr = carModel.trim() || '미입력';
       const codeStr = targetColorCode.trim() || '미지정';
       const jobStr = jobDescription.trim() || '미입력';
       const noteStr = specialNotes.trim() || '-';
-      const rawPigment = Number((parseFloat(totalFinalWeight) || 0).toFixed(1));
+      const rawPigment = parseFloat(totalFinalWeight) || 0;
       const pigmentNumStr = Number.isInteger(rawPigment) ? String(rawPigment) : String(Number(rawPigment.toFixed(1)));
-      const rawClear = isClearCoatMode ? Number((clearTotalGrams || 0).toFixed(1)) : 0;
+      const rawClear = isClearCoatMode ? clearTotalGrams : 0;
       const clearNumStr = Number.isInteger(rawClear) ? String(rawClear) : String(Number(rawClear.toFixed(1)));
-      const unitPrice = v16BrandUnitPrices['hitec'] || 0;
-      const pigmentCost = Math.round(rawPigment * unitPrice);
-      const clearUnitPrice = v16ClearUnitPrices?.[activeClearPresetKey] ?? 20.3;
-      const clearCost = Math.round(rawClear * clearUnitPrice);
-      const clearPresetName = !isClearCoatMode
-        ? '미사용'
-        : clearCode === '355S'
-        ? '크로맥스 (355S+7205)'
-        : clearCode === '8055'
-        ? '스피스헥커 1번 (8055)'
-        : clearCode === '8700'
-        ? '스피스헥커 2번 (8700)'
-        : '메인 클리어';
-
-      const hFormula = '=IF(INDIRECT("F"&ROW())="","",IF(ISNUMBER(SEARCH("시편",INDIRECT("F"&ROW()))),"시편",IF(AND(ISNUMBER(SEARCH("수리",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("교환",INDIRECT("F"&ROW())))),"수리+교환",IF(ISNUMBER(SEARCH("교환",INDIRECT("F"&ROW()))),"교환","수리"))))';
-      const iFormula = '=IF(INDIRECT("F"&ROW())="","",MAX(1,IF(ISNUMBER(SEARCH("앞범퍼",INDIRECT("F"&ROW()))),1,0)+IF(OR(ISNUMBER(SEARCH("뒤범퍼",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("뒷범퍼",INDIRECT("F"&ROW())))),1,0)+IF(OR(ISNUMBER(SEARCH("본네트",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("본넷",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("후드",INDIRECT("F"&ROW())))),1,0)+IF(OR(ISNUMBER(SEARCH("운전석 앞휀다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조수석 앞휀다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조주석 앞휀다",INDIRECT("F"&ROW())))),IF(ISNUMBER(SEARCH("운전석 앞휀다",INDIRECT("F"&ROW()))),1,0)+IF(OR(ISNUMBER(SEARCH("조수석 앞휀다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조주석 앞휀다",INDIRECT("F"&ROW())))),1,0),IF(ISNUMBER(SEARCH("앞휀다",INDIRECT("F"&ROW()))),1,0))+IF(OR(ISNUMBER(SEARCH("운전석 앞도어",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조수석 앞도어",INDIRECT("F"&ROW())))),IF(ISNUMBER(SEARCH("운전석 앞도어",INDIRECT("F"&ROW()))),1,0)+IF(ISNUMBER(SEARCH("조수석 앞도어",INDIRECT("F"&ROW()))),1,0),IF(ISNUMBER(SEARCH("앞도어",INDIRECT("F"&ROW()))),1,0))+IF(OR(ISNUMBER(SEARCH("운전석 뒤도어",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("운전석 뒷도어",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조수석 뒤도어",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조수석 뒷도어",INDIRECT("F"&ROW())))),IF(OR(ISNUMBER(SEARCH("운전석 뒤도어",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("운전석 뒷도어",INDIRECT("F"&ROW())))),1,0)+IF(OR(ISNUMBER(SEARCH("조수석 뒤도어",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조수석 뒷도어",INDIRECT("F"&ROW())))),1,0),IF(OR(ISNUMBER(SEARCH("뒤도어",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("뒷도어",INDIRECT("F"&ROW())))),1,0))+IF(OR(ISNUMBER(SEARCH("운전석 뒤휀다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("운전석 뒤헨다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("운전석 뒷휀다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조수석 뒤휀다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조수석 뒤헨다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조수석 뒷휀다",INDIRECT("F"&ROW())))),IF(OR(ISNUMBER(SEARCH("운전석 뒤휀다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("운전석 뒤헨다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("운전석 뒷휀다",INDIRECT("F"&ROW())))),1,0)+IF(OR(ISNUMBER(SEARCH("조수석 뒤휀다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조수석 뒤헨다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("조수석 뒷휀다",INDIRECT("F"&ROW())))),1,0),IF(OR(ISNUMBER(SEARCH("뒤휀다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("뒷휀다",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("뒤헨다",INDIRECT("F"&ROW())))),1,0))+IF(OR(ISNUMBER(SEARCH("백도어",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("트렁크",INDIRECT("F"&ROW())))),1,0)+IF(OR(ISNUMBER(SEARCH("루프",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("천장",INDIRECT("F"&ROW())))),1,0)+IF(OR(ISNUMBER(SEARCH("사이드",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("스텝",INDIRECT("F"&ROW()))),ISNUMBER(SEARCH("스테프",INDIRECT("F"&ROW())))),1,0)))';
-      const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
       const tdStyle = 'border:1px solid #cbd5e1;padding:4px 8px;';
       const numTdStyle = 'border:1px solid #cbd5e1;padding:4px 8px;text-align:right;mso-number-format:"#,##0.##";';
@@ -1931,25 +1896,25 @@ const handleCreatePost = async (e: React.FormEvent) => {
           `<td style="${tdStyle}text-align:center;">${codeStr}</td>` +
           `<td style="${tdStyle}">${jobStr}</td>` +
           `<td style="${tdStyle}">${noteStr}</td>` +
-          `<td style="${tdStyle}text-align:center;">${escHtml(hFormula)}</td>` +
-          `<td style="${tdStyle}text-align:center;">${escHtml(iFormula)}</td>` +
           `<td style="${tdStyle}text-align:center;font-weight:bold;">${brandName}</td>` +
           `<td style="${numTdStyle}">${pigmentNumStr}</td>` +
-          `<td style="${numTdStyle}">${pigmentCost}</td>` +
-          `<td style="${tdStyle}text-align:center;">${clearPresetName}</td>` +
           `<td style="${numTdStyle}">${clearNumStr}</td>` +
-          `<td style="${numTdStyle}">${clearCost}</td>` +
-          `<td style="${tdStyle}text-align:center;"><a href="${shareUrl}" style="color:#2563eb;font-weight:bold;text-decoration:underline;">[${brandName} 배합 보기]</a></td>` +
           `</tr></table>`;
 
       const plainText = [
-          dateStr, vehStr, workerStr, carStr, codeStr, jobStr, noteStr,
-          hFormula, iFormula, brandName, pigmentNumStr, String(pigmentCost),
-          clearPresetName, clearNumStr, String(clearCost),
-          `=HYPERLINK("${shareUrl}", "[${brandName} 배합 보기]")`
+          dateStr,
+          vehStr,
+          workerStr,
+          carStr,
+          codeStr,
+          jobStr,
+          noteStr,
+          brandName,
+          pigmentNumStr,
+          clearNumStr
       ].join('\t');
 
-      copyRichExcelToClipboard(htmlText, plainText, `✅ [${brandName}] 엑셀 v16 15열(A~O열) + 배합보기(P열) 데이터가 복사되었습니다!\n(안료 ${pigmentNumStr}g · ${pigmentCost.toLocaleString()}원 / 클리어 ${clearNumStr}g · ${clearCost.toLocaleString()}원)\n엑셀 11행 이후 빈 줄 A열에 붙여넣기(Ctrl+V) 하세요.`);
+      copyRichExcelToClipboard(htmlText, plainText, `✅ [${brandName}] 엑셀 v16 10열 데이터가 복사되었습니다! (안료 ${pigmentNumStr}g / 클리어 ${clearNumStr}g)\n엑셀 A열 빈 줄에 붙여넣기(Ctrl+V) 하세요.`);
 
       if (vehicleNumber.trim() || targetColorCode.trim()) {
           try {
@@ -1960,84 +1925,25 @@ const handleCreatePost = async (e: React.FormEvent) => {
                   code: codeStr,
                   vehicleNumber: vehStr,
                   carModel: carStr,
-                  pigmentGrams: rawPigment,
-                  pigmentCost,
-                  clearGrams: rawClear,
-                  clearCost,
-                  clearPresetName,
-                  baseFormula: JSON.parse(JSON.stringify(toners || [])),
-                  pearlFormula: JSON.parse(JSON.stringify(pearlToners || [])),
-                  isThreeCoat: isThreeCoatMode,
-                  images: [],
-                  deletedImages: [],
-                  spec: `[차량 ${vehStr}] ${jobStr} · 안료 ${pigmentNumStr}g(${pigmentCost.toLocaleString()}원) / 클리어 ${clearNumStr}g(${clearCost.toLocaleString()}원)${noteStr !== '-' ? ' · ' + noteStr : ''}`,
-                  author: adminNow ? '[총괄 관리자] 관리자' : `${authForm?.location || ''} ${workerStr}`.trim(),
+                  spec: `[차량 ${vehStr}] ${jobStr} · 안료 ${pigmentNumStr}g / 클리어 ${clearNumStr}g${noteStr !== '-' ? ' · ' + noteStr : ''}`,
+                  author: `${authForm?.location || ''} ${workerStr}`.trim(),
                   branch: authForm?.location || '',
                   authorDeviceId: myDeviceId,
                   date: new Date().toLocaleDateString('ko-KR'),
                   createdAt: Date.now(),
                   views: 1,
-                  likes: 0
+                  likes: 0,
+                  toners: JSON.parse(JSON.stringify(toners)),
+                  pearlToners: JSON.parse(JSON.stringify(pearlToners)),
+                  isThreeCoat: isThreeCoatMode,
+                  pigmentWeight: pigmentNumStr,
+                  clearWeight: clearNumStr
               });
           } catch (e) {}
       }
+      setIsExcelModalOpen(false);
   };
-
-  const handleOneClickLedgerAndCopy = async () => {
-      await handleDirectExcelCopy();
-      const parsedMonthNum = (() => {
-        const m = /^\d{4}-(\d{2})-\d{2}$/.exec(registrationDate || '');
-        if (m) return Math.min(12, Math.max(1, parseInt(m[1], 10)));
-        return new Date().getMonth() + 1;
-      })();
-      const monthKey = `${parsedMonthNum}월`;
-      const adminNow = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
-      const rawPigment = Number((parseFloat(totalFinalWeight) || 0).toFixed(1));
-      const rawClear = isClearCoatMode ? Number((clearTotalGrams || 0).toFixed(1)) : 0;
-      const unitPrice = v16BrandUnitPrices['hitec'] || 0;
-      const clearUnitPrice = v16ClearUnitPrices?.[activeClearPresetKey] ?? 20.3;
-      const clearPresetName = !isClearCoatMode
-        ? '미사용'
-        : clearCode === '355S'
-        ? '크로맥스 (355S+7205)'
-        : clearCode === '8055'
-        ? '스피스헥커 1번 (8055)'
-        : clearCode === '8700'
-        ? '스피스헥커 2번 (8700)'
-        : clearCode || '메인 클리어';
-      const { jobType, panelCount } = detectJobTypeAndPanels(jobDescription);
-      const entry: LedgerEntry = {
-        id: 'led_' + Date.now(),
-        month: monthKey,
-        dateStr: formatKoreanDateWithDay(registrationDate),
-        vehStr: vehicleNumber.trim() || '미입력',
-        workerStr: adminNow ? '[총괄 관리자] 관리자' : (authForm?.name?.trim() || '작업자'),
-        carStr: carModel.trim() || '미입력',
-        codeStr: targetColorCode.trim() || '미지정',
-        jobStr: jobDescription.trim() || '미입력',
-        noteStr: specialNotes.trim() || '-',
-        jobType,
-        panelCount,
-        brandName: '스피스헥커',
-        pigmentGrams: Number(rawPigment.toFixed(1)),
-        pigmentCost: Math.round(rawPigment * unitPrice),
-        clearPresetName,
-        clearGrams: Number(rawClear.toFixed(1)),
-        clearCost: Math.round(rawClear * clearUnitPrice),
-        shareUrl: generateSyncUrl()
-      };
-      setMonthlyLedger((prev) => {
-        const next = {
-          ...prev,
-          [monthKey]: [entry, ...(Array.isArray(prev[monthKey]) ? prev[monthKey] : [])]
-        };
-        try { localStorage.setItem('hitec_monthly_ledger_v16', JSON.stringify(next)); } catch {}
-        return next;
-      });
-      setLedgerActiveMonth(monthKey);
-      setIsLedgerPopupOpen(true);
-  };
-
+  
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) {
@@ -2092,15 +1998,8 @@ const handleCreatePost = async (e: React.FormEvent) => {
           const now = new Date(); 
           const timeFormatted = `${registrationDate} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
           
-          const adminNow = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
-          const authorName = adminNow ? '관리자' : ((typeof authForm !== 'undefined' && authForm?.name?.trim()) ? authForm.name.trim() : '현장 작업자');
-          const authorLocation = adminNow ? '[총괄 관리자]' : ((typeof authForm !== 'undefined' && authForm?.location?.trim()) ? authForm.location.trim() : '지점');
-          const rawPigment = Number((parseFloat(totalFinalWeight) || 0).toFixed(1));
-          const rawClear = isClearCoatMode ? Number((clearTotalGrams || 0).toFixed(1)) : 0;
-          const unitPrice = v16BrandUnitPrices['hitec'] || 0;
-          const pigmentCost = Math.round(rawPigment * unitPrice);
-          const clearUnitPrice = v16ClearUnitPrices?.[activeClearPresetKey] ?? 20.3;
-          const clearCost = Math.round(rawClear * clearUnitPrice);
+          const authorName = (typeof authForm !== 'undefined' && authForm?.name?.trim()) ? authForm.name.trim() : '현장 작업자';
+          const authorLocation = (typeof authForm !== 'undefined' && authForm?.location?.trim()) ? authForm.location.trim() : '지점';
           const authorCompany = (typeof authForm !== 'undefined' && authForm?.company?.trim()) ? authForm.company.trim() : '소속';
           
           let myDeviceId = localStorage.getItem('hitec_device_id');
@@ -2122,10 +2021,6 @@ const handleCreatePost = async (e: React.FormEvent) => {
           branch: authorLocation,
               authorCompany: authorCompany,
               authorDeviceId: myDeviceId,
-              pigmentGrams: rawPigment,
-              pigmentCost,
-              clearGrams: rawClear,
-              clearCost,
               spec: specialNotes || '특이사항 없음', 
               baseFormula: JSON.parse(JSON.stringify(toners)), 
               pearlFormula: JSON.parse(JSON.stringify(pearlToners)), 
@@ -2172,11 +2067,11 @@ const handleCreatePost = async (e: React.FormEvent) => {
           (!targetPost.authorDeviceId && myName && myName !== '현장작업자' && targetPost.author === myFullAuthor)
       );
 
-      if (!isMyPost) {
+      if (!isMyPost && !isAdminMode) {
           const adminPw = prompt(
               `⛔ [삭제 권한 제한]\n본 시편은 [${targetPost?.author || '다른 작업자'}] 님이 등록한 데이터입니다.\n\n본인이 등록한 게시물이 아니므로 삭제할 수 없습니다.\n(※ 최고 관리자일 경우 마스터 코드 입력)`
           );
-          if (adminPw !== ADMIN_PASSWORD) {
+          if (adminPw !== "73046640") {
               if (adminPw !== null) {
                   alert("🚫 권한이 없거나 마스터 코드가 일치하지 않아 삭제가 차단되었습니다.");
               }
@@ -2202,27 +2097,37 @@ const handleCreatePost = async (e: React.FormEvent) => {
   };
   const handleSaveSnapshot = () => { const newSnapshot = { id: Date.now(), timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }), dateStr: new Date().toLocaleDateString('ko-KR'), base: JSON.parse(JSON.stringify(toners)), pearl: JSON.parse(JSON.stringify(pearlToners)), isThreeCoat: isThreeCoatMode, totalFinal: totalFinalWeight, isCandyCoat: isCandyCoatMode, candyCode, candyAdditive, candyClear, candyHardener, candyThinner, isClearCoat: isClearCoatMode, clearCode, clearWeight, hardenerCode, hardenerWeight, thinnerCode, thinnerWeight, isClearAutoCalc, clearRatioPreset }; setSnapshots(prev => [newSnapshot, ...prev]); alert(`[${newSnapshot.timestamp}] 데이터가 확정 저장되었습니다.`); };
   const restoreSnapshot = (snapshot: any) => { if (window.confirm("복원하시겠습니까?")) { setToners(JSON.parse(JSON.stringify(snapshot.base))); setPearlToners(JSON.parse(JSON.stringify(snapshot.pearl))); setIsThreeCoatMode(snapshot.isThreeCoat || false); setIsCandyCoatMode(snapshot.isCandyCoat || false); setCandyCode(snapshot.candyCode || ""); setCandyAdditive(snapshot.candyAdditive || "2.0"); setCandyClear(snapshot.candyClear || "100.0"); setCandyHardener(snapshot.candyHardener || "36.0"); setCandyThinner(snapshot.candyThinner || "6.0"); setIsClearCoatMode(snapshot.isClearCoat || false); setClearCode(snapshot.clearCode || "8055"); setClearWeight(snapshot.clearWeight || "100.0"); setHardenerCode(snapshot.hardenerCode || "3225"); setHardenerWeight(snapshot.hardenerWeight || "33.3"); setThinnerCode(snapshot.thinnerCode || "9034"); setThinnerWeight(snapshot.thinnerWeight || "13.3"); setIsClearAutoCalc(snapshot.isClearAutoCalc !== undefined ? snapshot.isClearAutoCalc : true); setClearRatioPreset(snapshot.clearRatioPreset || "3:1+10%"); setSelectedSnapshot(null); setIsSnapshotModalOpen(false); } };
+  useEffect(() => {
+    if (!isSnapshotModalOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [isSnapshotModalOpen]);
+
+  useEffect(() => {
+    if (isSnapshotModalOpen && !selectedSnapshot && snapshots.length > 0) {
+      setSelectedSnapshot(snapshots[0]);
+    }
+  }, [isSnapshotModalOpen, snapshots, selectedSnapshot]);
+
+  const deleteSnapshot = (id: number) => {
+    if (!window.confirm('선택한 확정 데이터를 삭제하시겠습니까?')) return;
+    setSnapshots(prev => {
+      const next = prev.filter(s => s.id !== id);
+      if (selectedSnapshot?.id === id) {
+        setSelectedSnapshot(next.length > 0 ? next[0] : null);
+      }
+      return next;
+    });
+  };
   
   const handleSavePostEdit = () => { setBoardPosts(prev => prev.map(p => p.id === viewingPost.id ? { ...p, brand: editPostForm.brand, code: editPostForm.code, spec: editPostForm.spec } : p)); setViewingPost({ ...viewingPost, brand: editPostForm.brand, code: editPostForm.code, spec: editPostForm.spec }); setIsEditingPost(false); };
-  const handleOpenPost = (post: any) => {
-    try {
-      const safePost = {
-        ...post,
-        brand: post?.brand || post?.carModel || '미지정',
-        code: post?.code || '미지정',
-        spec: post?.spec || '',
-        baseFormula: Array.isArray(post?.baseFormula) ? post.baseFormula : (Array.isArray(post?.formula) ? post.formula : []),
-        pearlFormula: Array.isArray(post?.pearlFormula) ? post.pearlFormula : [],
-        images: Array.isArray(post?.images) ? post.images : [],
-        deletedImages: Array.isArray(post?.deletedImages) ? post.deletedImages : []
-      };
-      setViewingPost(safePost);
-      setEditPostForm({ brand: safePost.brand, code: safePost.code, spec: safePost.spec });
-      setIsEditingPost(false);
-    } catch (err) {
-      console.error('게시글 열기 오류:', err);
-    }
-  };
+  const handleOpenPost = (post: any) => { setViewingPost(post); setEditPostForm({ brand: post.brand, code: post.code, spec: post.spec }); setIsEditingPost(false); };
 
   const handleGoogleGlossarySearch = () => { const inputEl = document.getElementById('glossarySearchInput') as HTMLInputElement; const val = inputEl?.value?.trim(); if(!val) { alert("사전 검색창에 뜻이 궁금한 용어를 직접 입력하세요!"); return; } window.open(`https://www.google.com/search?q=스피스헥커+${val}+뜻`, '_blank'); };
 
@@ -2381,21 +2286,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
         );
     }
  return (
-<div className={`min-h-screen bg-slate-100 text-slate-800 font-sans flex flex-col relative overflow-x-hidden pb-[240px] md:pb-[140px] notranslate transition-colors duration-300 ${!isLightOn ? 'night-eye-care-mode' : ''}`} translate="no">
-      {!isLightOn && (
-        <style>{`
-          .night-eye-care-mode {
-            filter: invert(1) hue-rotate(180deg);
-            background-color: #0f172a !important;
-          }
-          .night-eye-care-mode img,
-          .night-eye-care-mode video,
-          .night-eye-care-mode canvas,
-          .night-eye-care-mode .keep-original-color {
-            filter: invert(1) hue-rotate(180deg) !important;
-          }
-        `}</style>
-      )}
+<div className="min-h-screen bg-slate-100 text-slate-800 font-sans flex flex-col relative overflow-x-hidden pb-[240px] md:pb-[140px] notranslate transition-colors duration-300" translate="no">
 
       <header className="bg-red-900 border-b border-red-800 px-4 py-3 shadow-md">
         {/* 🌟 [1단 영역] 스피스헥커 타이틀 및 브랜드 전환 게이트 */}
@@ -2416,7 +2307,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
               <button
                 type="button"
                 onClick={() => setIsProcessOpen(true)}
-                className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors whitespace-nowrap shrink-0 flex items-center gap-1 border border-slate-600"
+                className="bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-black shadow transition-colors whitespace-nowrap shrink-0 flex items-center gap-1"
               >
                 <Code size={12} /> 프로 제작 과정
               </button>
@@ -2442,11 +2333,11 @@ const handleCreatePost = async (e: React.FormEvent) => {
               </button>
             {isAdminMode && (
               <button type="button" onClick={() => setIsAdminModalOpen(true)} className="bg-amber-500 hover:bg-amber-600 text-slate-950 px-3 py-2 rounded-lg text-xs font-black flex items-center justify-center gap-1 shadow transition-colors">
-                <Shield size={13}/> [총괄 관리자] 관리자
+                <Shield size={13}/> 관리자
               </button>
             )}
             <button onClick={() => setIsUsersModalOpen(true)} className="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-700 shadow transition-colors">
-              👥 작업자 <span className="bg-red-500 px-1.5 py-0.5 rounded-full text-[10px]">{authorizedUsers.length}</span> <span className="bg-emerald-600 text-white px-1.5 py-0.5 rounded-full text-[10px]">🟢 {authorizedUsers.filter(u => u.isActive).length}</span>
+              👥 작업자 <span className="bg-red-500 px-1.5 py-0.5 rounded-full text-[10px]">{authorizedUsers.length}</span>
             </button>
             <button onClick={() => setIsCloudModalOpen(true)} className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors">
               ⚡ 기기연동
@@ -2457,15 +2348,18 @@ const handleCreatePost = async (e: React.FormEvent) => {
             <button onClick={() => setIsGlossaryModalOpen(true)} className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors">
               📖 용어사전
             </button>
+            <button onClick={() => setIsToningGuideOpen(true)} className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors">
+              🎨 기초·실전 조색
+            </button>
             <button
               onClick={() => {
-                try {
-                  localStorage.setItem('josek_seen_patch_version', PATCH_HISTORY[0].version);
-                  if ('caches' in window) {
-                    caches.keys().then((names) => names.forEach((n) => caches.delete(n))).catch(() => {});
-                  }
-                } catch {}
-                window.location.reload();
+                if (hasUnreadUpdate) {
+                  try { localStorage.setItem('josek_seen_patch_version', PATCH_HISTORY[0].version); } catch {}
+                  setHasUnreadUpdate(false);
+                  setIsProcessOpen(true);
+                } else {
+                  window.location.reload();
+                }
               }}
               className="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-700 shadow transition-colors"
             >
@@ -2490,7 +2384,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
     {/* 접속 유지 상태 표시바 */}
     <div className="bg-emerald-950/80 border border-emerald-800/60 text-emerald-300 px-3 py-1.5 rounded-lg font-bold flex items-center gap-2 shadow-inner">
       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-      <span>{isAdminMode ? '[총괄 관리자] 관리자님 접속 유지' : `[${authForm.location || '지점'}] ${authForm.name || '사용자'}님 접속 유지`}</span>
+      <span>[{authForm.location || '지점'}] {authForm.name || '사용자'}님 접속 유지</span>
       <span className="text-emerald-400 font-mono">⏱️ {formatTimer(sessionSeconds)}</span>
     </div>
   </div>
@@ -2514,8 +2408,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
               <div><label className="block text-[11px] font-black text-slate-600 mb-1 ml-0.5">📌 특이사항 및 스펙 메모</label><input type="text" value={specialNotes} onChange={(e) => setSpecialNotes(e.target.value)} placeholder="직접 입력 (예: 이색 심함)" className="bg-yellow-50 border-yellow-400 border p-2.5 rounded text-sm font-bold w-full shadow-inner focus:outline-none focus:ring-2 focus:ring-yellow-400" /></div>
               
               <div className="flex w-full gap-2 mt-2">
-                <button type="button" onClick={() => { setExcelPwInput(''); setExcelPwError(''); setIsExcelPwModalOpen(true); }} className="flex-1 bg-slate-800 text-white p-2.5 sm:p-3 rounded text-[11px] sm:text-xs font-black flex items-center justify-center hover:bg-slate-700 shadow-sm whitespace-nowrap"><Lock size={14} className="mr-1 hidden sm:block"/> 🔒 엑셀 양식·단가 설정</button>
-                <button type="button" onClick={handleOneClickLedgerAndCopy} className="flex-1 bg-green-600 text-white p-2.5 sm:p-3 rounded text-[11px] sm:text-xs font-black flex items-center justify-center hover:bg-green-700 shadow-sm whitespace-nowrap">⚡ 데이터 자동 등록</button>
+                <button onClick={() => setIsExcelModalOpen(true)} className="flex-[1.2] bg-green-600 text-white p-3 rounded text-xs font-black flex items-center justify-center hover:bg-green-700 shadow-sm"><FileSpreadsheet size={16} className="mr-1 hidden sm:block"/> 엑셀 복사</button>
                 
                 <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" />
                 <button onClick={() => fileInputRef.current?.click()} className={`flex-[1.2] ${attachedImages.length > 0 ? 'bg-amber-600 hover:bg-amber-700' : 'bg-slate-700 hover:bg-slate-600'} text-white p-3 rounded text-xs font-black flex items-center justify-center shadow-sm`}>
@@ -2556,6 +2449,15 @@ const handleCreatePost = async (e: React.FormEvent) => {
 
             <div className="space-y-2">
               <div className="text-xs font-black text-slate-400 flex justify-between border-b pb-1"><span>▼ 베이스 원색 리스트 (Ground Coat)</span></div>
+              {(activeCodes.some(isWT144) || isWT144(selectedTonerForView || undefined)) && (
+                <div className="bg-amber-50 border-2 border-amber-400 rounded-xl p-3 flex items-start gap-2.5 shadow-sm animate-in fade-in">
+                  <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
+                  <div className="text-xs text-amber-900 leading-relaxed">
+                    <span className="font-black text-amber-800 block">⚠️ WT144 안료 편차 주의 안내</span>
+                    WT144 안료는 현장에서 색상 및 투입량 편차가 발생하기 쉬우므로, 소량씩 분할 투입하고 시편 확인 후 보정하세요.
+                  </div>
+                </div>
+              )}
               {toners.map((toner) => {
                 const info = TONER_DB[toner.code] || { role: '', type: 'solid', face: '#e2e8f0', flop: '#e2e8f0', desc: '' };
                 const isEffect = info.type !== 'solid' && info.type !== 'binder' && info.type !== 'candy';
@@ -2566,12 +2468,12 @@ const handleCreatePost = async (e: React.FormEvent) => {
                       <button 
                            type="button"
                            className="flex w-[50px] h-[36px] rounded shadow-sm border border-slate-300 overflow-hidden shrink-0 cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-red-400" 
-                           onClick={() => setMemoModal({isOpen: true, id: toner.id, code: toner.code, isPearl: false, text: toner.memo || '', history: toner.history || []})}
+                           onClick={() => openTonerMemoModal(toner.id, toner.code, false, toner.memo || '', toner.history || [])}
                            title="메모 및 히스토리 보기"
                       >
                            <div className="flex-1" style={getCachedTexture(info.type, info.face, info.flop, isEffect)}></div>
                            <div className="flex-1 border-l border-slate-300" style={{ background: `linear-gradient(135deg, ${info.face} 0%, ${isEffect ? info.flop : 'rgba(0,0,0,0.2)'} 100%)` }}></div>
-                           {toner.memo && <div className="absolute -top-1.5 -right-1.5 bg-yellow-400 w-4 h-4 rounded-full border-2 border-white shadow-md z-20"></div>}
+                           {(toner.memo || ((toner.code) && pinnedTonerMemos[toner.code])) && <div className="absolute -top-1.5 -right-1.5 bg-yellow-400 w-4 h-4 rounded-full border-2 border-white shadow-md z-20"></div>}
                       </button>
                       
                       <input 
@@ -2616,6 +2518,30 @@ const handleCreatePost = async (e: React.FormEvent) => {
                     </span>
                 </div>
 
+                    {(() => {
+                      const memoKey = toner.code;
+                      const pinned = memoKey ? pinnedTonerMemos[memoKey] : '';
+                      return (
+                        <>
+                          {isWT144(memoKey) && (
+                            <div className="mt-1 bg-amber-100 border border-amber-400 text-amber-900 rounded-lg px-2.5 py-1 text-[11px] font-black flex items-center gap-1.5">
+                              <AlertTriangle size={13} className="text-amber-600 shrink-0" />
+                              <span>WT144 편차 주의: 색상·투입량 편차 발생 주의 (소량 분할 투입)</span>
+                            </div>
+                          )}
+                          {pinned && (
+                            <div
+                              onClick={() => openTonerMemoModal(toner.id, memoKey, false, toner.memo || '', toner.history || [])}
+                              className="mt-1 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1.5 text-[11px] text-amber-900 font-bold flex items-start gap-1.5 cursor-pointer hover:bg-amber-100 transition-colors"
+                              title="안료별 고정 메모 수정"
+                            >
+                              <span className="shrink-0">📌</span>
+                              <span className="break-keep leading-snug">{pinned}</span>
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
                     {toner.isExpanded && (
                         <div className="animate-in fade-in slide-in-from-top-2 duration-200 mt-1 pt-2 border-t border-slate-200">
                             {info.details && info.details.length > 0 ? (
@@ -2731,8 +2657,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
           </div>
           );
         })()}
-{/* 투명(Clear) 스마트 배합기 다이어트 압축 버전 */}
-            {isClearCoatMode && (
+{isClearCoatMode && (
               <ClearMixer
                 clearCode={clearCode}
                 setClearCode={setClearCode}
@@ -2766,12 +2691,12 @@ const handleCreatePost = async (e: React.FormEvent) => {
                         <button 
                              type="button"
                              className="flex w-[50px] h-[36px] rounded shadow-sm border border-slate-300 overflow-hidden shrink-0 cursor-pointer relative focus:outline-none focus:ring-2 focus:ring-purple-400" 
-                             onClick={() => setMemoModal({isOpen: true, id: toner.id, code: toner.code, isPearl: true, text: toner.memo || '', history: toner.history || []})}
+                             onClick={() => openTonerMemoModal(toner.id, toner.code, true, toner.memo || '', toner.history || [])}
                              title="메모 및 히스토리 보기"
                         >
                              <div className="flex-1" style={getCachedTexture(info.type, info.face, info.flop, isEffect)}></div>
                              <div className="flex-1 border-l border-slate-300" style={{ background: `linear-gradient(135deg, ${info.face} 0%, ${isEffect ? info.flop : 'rgba(0,0,0,0.2)'} 100%)` }}></div>
-                             {toner.memo && <div className="absolute -top-1.5 -right-1.5 bg-yellow-400 w-4 h-4 rounded-full border-2 border-white shadow-md z-20"></div>}
+                             {(toner.memo || ((toner.code) && pinnedTonerMemos[toner.code])) && <div className="absolute -top-1.5 -right-1.5 bg-yellow-400 w-4 h-4 rounded-full border-2 border-white shadow-md z-20"></div>}
                         </button>
                         
                         <input 
@@ -2849,55 +2774,16 @@ const handleCreatePost = async (e: React.FormEvent) => {
           </div>
         {/* 우측 마스터 기술자료실 및 카탈로그 영역 */}
         <div className="lg:col-span-5 flex flex-col space-y-4 h-full">
-          <div className="flex-1 bg-white border border-slate-300 rounded-xl shadow-xl overflow-hidden flex flex-col min-h-[500px]">
-            <div className="p-3 shrink-0 bg-slate-50 border-b border-slate-200">
-              <h3 className="text-xs font-black mb-2 flex justify-between items-center text-slate-800">
-                <span className="flex items-center"><Target size={14} className="mr-1 text-red-600"/> 📘 마스터 기술자료실 (Visual Guide)</span>
-                <button onClick={() => setIsConfiguratorOpen(true)} className="text-[10px] px-2.5 py-1.5 rounded-lg bg-red-600 text-white font-bold flex items-center hover:bg-red-700 transition-colors shadow-sm"><Maximize size={10} className="mr-1"/>먼셀 믹싱 랩</button>
-              </h3>
-              
-              <div className="flex border-b border-red-200 bg-slate-50">
-                  {['theory', 'spectrum', 'effect', 'special', 'clear'].map(tab => (
-                      <button key={tab} onClick={() => setActiveGuideTab(tab as any)} className={`flex-1 py-3 text-[11px] sm:text-[12px] font-black transition-all ${activeGuideTab === tab ? 'bg-red-600 text-white shadow-md transform scale-[1.02] rounded-t-xl z-10' : 'text-slate-500 hover:text-red-700 hover:bg-red-50'}`}>
-                          {tab === 'theory' ? '이론/기초' : tab === 'spectrum' ? '컬러 맵' : tab === 'effect' ? '이펙트/펄' : tab === 'special' ? '특수/3코트' : 'Clear 가이드'}
-                      </button>
-                  ))}
-              </div>
-{/* 우측 마스터 기술자료실 및 카탈로그 영역 (높이 고정 원흉 h-52 제거, flex-1 적용) */}
-          {/* 우측 마스터 기술자료실 및 카탈로그 영역 (높이 고정 원흉 h-52 제거, flex-1 적용) */}
-          <div className="p-3 flex-1 overflow-y-auto custom-scrollbar bg-slate-50/50 flex flex-col">
-            {activeGuideTab === 'clear' ? (
-              
-              <div className="flex flex-col flex-1 animate-in fade-in overflow-hidden h-full">
-                {/* 우리가 방금 만든 무삭제 5만자 데이터 컴포넌트가 여기서 시원하게 스크롤 됩니다 */}
-                <ClearGuide />
-              </div>
-
-            ) : (
-              <div className="grid grid-cols-2 gap-2 flex-1 overflow-y-auto custom-scrollbar">
-                {(GUIDE_IMAGES[activeGuideTab] || []).map((item: any) => (
-                  <div key={item.id} onClick={() => setZoomedImage(item)} className="bg-white p-2.5 rounded-xl border border-slate-200 hover:border-red-500 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[10px] font-black text-red-600 bg-red-50 px-1.5 py-0.5 rounded border border-red-100">PAGE {item.id}</span>
-                      <Maximize size={12} className="text-slate-400 group-hover:text-red-600" />
-                    </div>
-                    <div className="font-black text-xs text-slate-800 group-hover:text-red-700 break-keep">{item.title}</div>
-                    <div className="text-[10px] text-slate-500 font-bold mt-0.5 break-keep">{item.desc}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-            
-            {/* 하단 여백 및 스크롤 영역 완벽 확보 */}
-            <div className="flex flex-col sm:flex-row gap-2 mt-auto pt-4 mb-8 pb-4 relative z-50 px-1 shrink-0 border-t border-slate-200">
-              <button onClick={() => setIsPearlGuideOpen(true)} className="flex-1 bg-purple-100 border border-purple-300 text-purple-900 py-3 rounded-xl text-sm font-black flex items-center justify-center hover:bg-purple-200 transition-colors shadow-md cursor-pointer">
-                <BookOpen size={16} className="mr-1.5" /> <span className="pointer-events-none">PP(분말) 가이드 열기</span>
-              </button>
-
-            </div>
-          </div>
-        </div>
-      </div>
+          <VisualGuide
+            accentColor="red"
+            activeGuideTab={activeGuideTab}
+            setActiveGuideTab={setActiveGuideTab}
+            guideImages={GUIDE_IMAGES}
+            setZoomedImage={setZoomedImage}
+            setIsConfiguratorOpen={setIsConfiguratorOpen}
+            setIsPearlGuideOpen={setIsPearlGuideOpen}
+            showPearlGuideBtn={true}
+          />
           <div className="flex flex-col h-full bg-slate-100">
             <div className="flex bg-slate-900 shrink-0 border-b border-slate-700">
                     <button onClick={()=>{setActiveTab('WT'); setCatalogSearch('');}} className={`flex-1 py-3 text-sm font-black transition-colors ${activeTab === 'WT' ? 'bg-red-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>💧 WT (액상)</button>
@@ -2958,9 +2844,35 @@ const handleCreatePost = async (e: React.FormEvent) => {
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
                                     <div className="absolute bottom-1.5 left-3 text-white text-sm font-black drop-shadow-md">{item.code} <span className="text-[10px] font-normal opacity-90 ml-1">{item.role}</span></div>
                                     {isCurrentlyUsed && <div className="absolute top-1.5 right-2 bg-red-600 text-white text-[9px] px-2 py-0.5 rounded-full font-bold shadow">배합 중</div>}
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        openTonerMemoModal('', item.code, false, '', []);
+                                      }}
+                                      className={`absolute top-1.5 ${isCurrentlyUsed ? 'right-14' : 'right-2'} px-2 py-0.5 rounded-full text-[10px] font-black shadow transition-colors ${pinnedTonerMemos[item.code] ? 'bg-amber-400 text-slate-900 hover:bg-amber-300' : 'bg-slate-900/75 text-slate-200 hover:bg-slate-800'}`}
+                                      title="안료별 고정 메모 입력/수정"
+                                    >
+                                      📌 {pinnedTonerMemos[item.code] ? '고정메모' : '메모'}
+                                    </button>
                                 </div>
                                 <div className="p-3 flex flex-col gap-1.5">
                                     <p className="text-[11px] text-slate-500 font-bold mb-1 break-keep leading-tight bg-slate-50 p-1.5 rounded">{item.desc}</p>
+                                    {isWT144(item.code) && (
+                                      <div className="bg-amber-100 border border-amber-400 text-amber-900 rounded-lg px-2.5 py-1.5 text-[11px] font-black flex items-center gap-1.5">
+                                        <AlertTriangle size={14} className="text-amber-600 shrink-0" />
+                                        <span>WT144 편차 주의: 색상 및 투입량 편차가 발생하기 쉬우므로 소량씩 분할 투입하세요.</span>
+                                      </div>
+                                    )}
+                                    {pinnedTonerMemos[item.code] && (
+                                      <div
+                                        onClick={(e) => { e.stopPropagation(); openTonerMemoModal('', item.code, false, '', []); }}
+                                        className="bg-amber-50 border border-amber-300 text-amber-900 rounded-lg px-2.5 py-1.5 text-[11px] font-bold flex items-start gap-1.5 cursor-pointer hover:bg-amber-100 transition-colors"
+                                      >
+                                        <span className="shrink-0">📌</span>
+                                        <span className="break-keep leading-snug">{pinnedTonerMemos[item.code]}</span>
+                                      </div>
+                                    )}
                                     {item.details?.map((d: any, idx: number) => {
                                         const splitIndex = d[0].indexOf('('); let mainTitle = d[0]; let subTitle = '';
                                         if(splitIndex !== -1) { mainTitle = d[0].substring(0, splitIndex).trim(); subTitle = d[0].substring(splitIndex).trim().replace(/\s*&\s*/g, '&'); }
@@ -3014,7 +2926,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
                   {isUsersModalOpen && (
         <div className="fixed inset-0 bg-slate-900/80 z-[3000] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-2xl w-[500px] max-w-full shadow-2xl flex flex-col overflow-hidden border border-slate-200 max-h-[80vh]">
-            <div className="p-4 pr-12 bg-red-600 flex justify-between items-center text-white shrink-0">
+            <div className="p-4 bg-red-600 flex justify-between items-center text-white shrink-0">
               <h3 className="font-bold flex items-center gap-2"><Users size={18} /> 접속 승인된 작업자 현황</h3>
               <div className="flex items-center gap-1.5">
                 {isAdminMode && (
@@ -3022,7 +2934,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
                       onClick={async () => {
                         const masterKey = prompt("마스터 관리자 비밀번호를 입력하세요:\n(※ 비밀번호를 잊으셨다면 'help'를 입력하세요)");
                         
-if (masterKey === ADMIN_PASSWORD) {
+if (masterKey === "73046640") {
                   if (window.confirm("🚨 [주의] 정말 본인을 제외한 모든 작업자 명단을 초기화하시겠습니까?\n\n- 접속 중인 다른 모든 모바일/PC 기기에 리셋 안내가 전송됩니다.\n- 기존 조색 데이터는 안전하게 보존됩니다.")) {
                     try {
                       const myDeviceId = localStorage.getItem('hitec_device_id');
@@ -3115,36 +3027,21 @@ if (masterKey === ADMIN_PASSWORD) {
                         {user.device === 'Mobile' ? <Smartphone size={16}/> : <Monitor size={16}/>}
                     </div>
                     <div className="flex flex-col">
-                        <span className="font-black text-slate-800 text-sm flex items-center gap-2">
+                        <span className="font-black text-slate-800 text-sm flex items-center gap-1.5 flex-wrap">
                             [{user.branch}] {user.name}
+                            {user.isActive ? (
+                              <span className="bg-emerald-100 text-emerald-700 border border-emerald-300 text-[10px] px-1.5 py-0.5 rounded-full font-black">● 접속중</span>
+                            ) : (
+                              <span className="bg-slate-100 text-slate-500 border border-slate-200 text-[10px] px-1.5 py-0.5 rounded-full font-bold">오프라인</span>
+                            )}
                             {isMe && <span className="bg-emerald-600 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold shadow-sm">나 (Me)</span>}
-                            {user.isActive && <span className="bg-emerald-100 text-emerald-700 border border-emerald-300 text-[10px] px-1.5 py-0.5 rounded-full font-black">🟢 실접속중</span>}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-bold mt-0.5">{user.brand}</span>
+                        <span className="text-[10px] text-slate-500 font-bold mt-0.5">{user.brand} · 누적 {user.loginCount || 1}회 · 최근 {user.lastLoginKor || user.date}</span>
                     </div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {isAdminMode && (
-                    <button
-                      type="button"
-                      onClick={async (e) => {
-                        e.stopPropagation();
-                        if (!window.confirm(`[${user.branch}] ${user.name} 작업자를 DB에서 영구 삭제하시겠습니까?`)) return;
-                        try {
-                          await deleteDoc(doc(db, "active_users", user.id));
-                        } catch (err) {
-                          alert("삭제 실패: " + String(err));
-                        }
-                      }}
-                      className="bg-red-600 hover:bg-red-700 text-white text-[10px] font-black px-2 py-1 rounded shadow-sm transition-colors"
-                    >
-                      삭제
-                    </button>
-                  )}
-                  <span className={`text-[10px] font-black px-2 py-1 rounded transition-colors ${
+                <span className={`text-[10px] font-black px-2 py-1 rounded transition-colors ${
                     isMe ? 'bg-emerald-200 text-emerald-800' : 'bg-slate-100 text-slate-500 group-hover:bg-red-100 group-hover:text-red-700'
                 }`}>상세 보기</span>
-                </div>
             </button>
         );
     })
@@ -3171,7 +3068,7 @@ if (masterKey === ADMIN_PASSWORD) {
  <button
     onClick={async () => {
       const pw = prompt(`[${selectedUserInfo.name}] 작업자를 강제 퇴장시키려면 마스터 관리자 비밀번호를 입력하세요:`);
-      if (pw === ADMIN_PASSWORD) {
+      if (pw === "73046640") {
         try {
           if (selectedUserInfo.id) {
             await deleteDoc(doc(db, "active_users", selectedUserInfo.id));
@@ -3798,21 +3695,36 @@ if (masterKey === ADMIN_PASSWORD) {
                      
       {memoModal.isOpen && (
         <div className="fixed inset-0 bg-slate-900/80 z-[2000] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-2xl w-[400px] max-w-full shadow-2xl flex flex-col overflow-hidden border border-slate-200">
+          <div className="bg-white rounded-2xl w-[420px] max-w-full shadow-2xl flex flex-col overflow-hidden border border-slate-200">
             <div className="p-4 bg-red-600 flex justify-between items-center text-white">
               <h3 className="font-bold flex items-center gap-2"><Edit3 size={18} /> {memoModal.code || '선택된 안료'} 메모 및 히스토리</h3>
-              <button onClick={() => setMemoModal({...memoModal, isOpen: false})} className="hover:text-red-200 transition-colors bg-red-700 p-1.5 rounded-full"><X size={16} /></button>
+              <button onClick={() => setMemoModal({...memoModal, isOpen: false})} className="bg-red-700 hover:text-red-200 transition-colors p-1.5 rounded-full"><X size={16} /></button>
             </div>
-            <div className="p-5 flex flex-col gap-4 bg-slate-50">
-              <div>
-                <label className="text-xs font-black text-red-800 mb-1.5 flex items-center gap-1"><Edit3 size={14}/> 조색 커스텀 메모</label>
-                <textarea 
-                    value={memoModal.text} 
-                    onChange={e => setMemoModal({...memoModal, text: e.target.value})} 
-                    placeholder="이 안료에 대한 특별한 조색 팁이나 주의사항을 자유롭게 적어두세요." 
-                    className="w-full border border-slate-300 p-3 rounded-lg text-sm text-slate-800 h-28 resize-none focus:outline-none focus:ring-2 focus:ring-red-500 shadow-inner font-medium" 
-                />
-              </div>
+            <div className="p-5 flex flex-col gap-4 bg-slate-50 max-h-[80vh] overflow-y-auto custom-scrollbar">
+              {memoModal.code && (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                  <label className="text-xs font-black text-amber-800 mb-1.5 flex items-center gap-1">
+                    📌 안료별 고정 메모 ({memoModal.code} · 영구 저장)
+                  </label>
+                  <textarea
+                    value={pinnedMemoInput}
+                    onChange={e => setPinnedMemoInput(e.target.value)}
+                    placeholder="이 안료의 색상 특성, 투입 주의사항 등을 입력하면 브라우저에 영구 저장됩니다."
+                    className="w-full bg-white border border-amber-300 p-2.5 rounded-lg text-sm text-slate-800 h-24 resize-none focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-inner font-medium"
+                  />
+                </div>
+              )}
+              {memoModal.id && (
+                <div>
+                  <label className="text-xs font-black text-red-800 mb-1.5 flex items-center gap-1"><Edit3 size={14}/> 현재 배합 조색 메모</label>
+                  <textarea
+                    value={memoModal.text}
+                    onChange={e => setMemoModal({...memoModal, text: e.target.value})}
+                    placeholder="현재 작업 배합에 대한 메모를 자유롭게 적어두세요."
+                    className="w-full border border-slate-300 p-3 rounded-lg text-sm text-slate-800 h-24 resize-none focus:outline-none focus:ring-2 focus:ring-red-500 shadow-inner font-medium"
+                  />
+                </div>
+              )}
               {memoModal.history.length > 0 && (
                 <div>
                   <label className="text-xs font-black text-slate-500 mb-1.5 flex items-center gap-1"><History size={14}/> 용량(g) 변경 히스토리 기록</label>
@@ -3823,13 +3735,24 @@ if (masterKey === ADMIN_PASSWORD) {
                   </div>
                 </div>
               )}
-              <button 
-                  onClick={() => {
-                      if(memoModal.isPearl) setPearlToners(prev => prev.map(t => t.id === memoModal.id ? {...t, memo: memoModal.text} : t));
-                      else setToners(prev => prev.map(t => t.id === memoModal.id ? {...t, memo: memoModal.text} : t));
-                      setMemoModal({...memoModal, isOpen: false});
-                  }} 
-                  className="w-full bg-red-600 text-white py-3 rounded-xl font-black shadow-md hover:bg-red-700 transition-colors flex justify-center items-center gap-2"
+              <button
+                onClick={() => {
+                  if (memoModal.code) {
+                    const trimmed = pinnedMemoInput.trim();
+                    setPinnedTonerMemos(prev => {
+                      const next = { ...prev };
+                      if (trimmed) next[memoModal.code] = trimmed;
+                      else delete next[memoModal.code];
+                      return next;
+                    });
+                  }
+                  if (memoModal.id) {
+                    if (memoModal.isPearl) setPearlToners(prev => prev.map(t => t.id === memoModal.id ? {...t, memo: memoModal.text} : t));
+                    else setToners(prev => prev.map(t => t.id === memoModal.id ? {...t, memo: memoModal.text} : t));
+                  }
+                  setMemoModal({...memoModal, isOpen: false});
+                }}
+                className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-black shadow-md transition-colors flex justify-center items-center gap-2"
               >
                 <Save size={18}/> 메모 저장하기
               </button>
@@ -3838,75 +3761,6 @@ if (masterKey === ADMIN_PASSWORD) {
         </div>
       )}
 
-      {isExcelPwModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/80 z-[1300] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (excelPwInput.trim() !== ADMIN_PASSWORD) {
-                setExcelPwError('비밀번호가 일치하지 않습니다.');
-                return;
-              }
-              setExcelPwError('');
-              setExcelPwInput('');
-              setIsExcelPwModalOpen(false);
-              setIsExcelModalOpen(true);
-            }}
-            className="bg-white rounded-2xl w-[360px] max-w-full p-5 shadow-2xl border-2 border-slate-800 space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-slate-900 text-sm flex items-center gap-1.5">
-                <Lock size={16} className="text-amber-600" /> 엑셀 양식·단가 설정 잠금
-              </h3>
-              <button
-                type="button"
-                onClick={() => {
-                  setExcelPwInput('');
-                  setExcelPwError('');
-                  setIsExcelPwModalOpen(false);
-                }}
-                className="text-slate-400 hover:text-slate-700 p-1 rounded-full"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <p className="text-xs font-bold text-slate-600">
-              보안을 위해 진입 시마다 관리자 비밀번호 확인이 필요합니다.
-            </p>
-            <input
-              type="password"
-              autoFocus
-              value={excelPwInput}
-              onChange={(e) => {
-                setExcelPwInput(e.target.value);
-                if (excelPwError) setExcelPwError('');
-              }}
-              placeholder="관리자 비밀번호 입력"
-              className="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-black focus:outline-none focus:border-slate-800"
-            />
-            {excelPwError && <p className="text-xs font-black text-red-600">{excelPwError}</p>}
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setExcelPwInput('');
-                  setExcelPwError('');
-                  setIsExcelPwModalOpen(false);
-                }}
-                className="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 py-2 rounded-xl text-xs font-black"
-              >
-                취소
-              </button>
-              <button
-                type="submit"
-                className="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-2 rounded-xl text-xs font-black"
-              >
-                확인 및 열기
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
       <ExcelSyncModal
         isOpen={isExcelModalOpen}
         onClose={() => setIsExcelModalOpen(false)}
@@ -3924,10 +3778,6 @@ if (masterKey === ADMIN_PASSWORD) {
         setV16PriceRows={setV16PriceRows}
         v16BrandUnitPrices={v16BrandUnitPrices}
         setV16BrandUnitPrices={setV16BrandUnitPrices}
-        v16ClearUnitPrices={v16ClearUnitPrices}
-        setV16ClearUnitPrices={setV16ClearUnitPrices}
-        activeClearPresetKey={activeClearPresetKey}
-        setActiveClearPresetKey={setActiveClearPresetKey}
         detectJobTypeAndPanels={detectJobTypeAndPanels}
         onSendSettlementEmail={handleSendSettlementEmail}
         onCopyExcelTemplate={handleCopyExcelTemplate}
@@ -3936,27 +3786,6 @@ if (masterKey === ADMIN_PASSWORD) {
           setIsExcelModalOpen(false);
           setIsBoardOpen(true);
           handleOpenPost(post);
-        }}
-      />
-      <MonthlyLedgerModal
-        isOpen={isLedgerPopupOpen}
-        onClose={() => setIsLedgerPopupOpen(false)}
-        activeMonth={ledgerActiveMonth}
-        setActiveMonth={setLedgerActiveMonth}
-        ledger={monthlyLedger}
-        onDeleteEntry={(m, id) => {
-          setMonthlyLedger((prev) => {
-            const next = { ...prev, [m]: (prev[m] || []).filter((r) => r.id !== id) };
-            try { localStorage.setItem('hitec_monthly_ledger_v16', JSON.stringify(next)); } catch {}
-            return next;
-          });
-        }}
-        onClearMonth={(m) => {
-          setMonthlyLedger((prev) => {
-            const next = { ...prev, [m]: [] };
-            try { localStorage.setItem('hitec_monthly_ledger_v16', JSON.stringify(next)); } catch {}
-            return next;
-          });
         }}
       />
 
@@ -3998,15 +3827,19 @@ if (masterKey === ADMIN_PASSWORD) {
         chatMessages={chatMessages}
         onDeleteUser={async (u) => {
           if (!window.confirm(`[${u.branch}] ${u.name} 작업자 기록을 영구 삭제하시겠습니까?`)) return;
-          if (u.id) await deleteDoc(doc(db, "active_users", String(u.id)));
+          if (u.id) {
+            await deleteDoc(doc(db, "active_users", String(u.id)));
+          }
         }}
         onDeletePost={async (postId) => {
-          if (!window.confirm("이 시편 게시글을 DB에서 영구 삭제하시겠습니까?")) return;
+          if (!window.confirm("이 시편 게시글을 Firebase DB에서 영구 삭제하시겠습니까?")) return;
           await deleteDoc(doc(db, "community_posts", String(postId)));
+          setBoardPosts(prev => prev.filter((p: any) => String(p.id) !== String(postId)));
         }}
         onDeleteChatMsg={async (msgId) => {
-          if (!window.confirm("이 단톡방 메시지를 DB에서 영구 삭제하시겠습니까?")) return;
+          if (!window.confirm("이 단톡방 메시지를 Firebase DB에서 영구 삭제하시겠습니까?")) return;
           await deleteDoc(doc(db, "chat_messages", String(msgId)));
+          setChatMessages((prev: any[]) => prev.filter((m: any) => String(m.id) !== String(msgId)));
         }}
       />
 
@@ -4051,135 +3884,232 @@ if (masterKey === ADMIN_PASSWORD) {
       )}
 
 {isSnapshotModalOpen && (
-        <div className="fixed inset-0 bg-slate-950/80 z-[1000] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-[#1e293b] rounded-2xl w-[800px] max-w-full h-[85vh] shadow-2xl flex flex-col overflow-hidden border border-slate-700">
-            <div className="p-4 flex justify-between items-center border-b border-slate-700/50 bg-slate-900 shrink-0">
-              <h3 className="text-white font-bold flex items-center gap-2"><History size={18} className="text-red-400" /> 현재 페이지 데이터 수정 내역 보기</h3>
-              <button onClick={() => setIsSnapshotModalOpen(false)} className="text-slate-400 hover:text-white bg-slate-800 p-1.5 rounded-full transition-colors"><X size={16} /></button>
-            </div>
-                <div className={`w-full md:w-1/3 border-b md:border-b-0 md:border-r border-slate-700/50 overflow-y-auto bg-slate-900/50 flex-col custom-scrollbar ${selectedSnapshot ? 'hidden md:flex' : 'flex'}`}>
-                    {snapshots.length === 0 ? ( <div className="p-6 text-center text-slate-500 text-sm">확정된 기록이 없습니다.</div> ) : (
-                        snapshots.map((snap, idx) => (
-                            <button key={snap.id} onClick={() => setSelectedSnapshot(snap)} className={`p-4 text-left border-b border-slate-800 transition-colors flex flex-col gap-1 ${selectedSnapshot?.id === snap.id ? 'bg-red-900/40 border-l-4 border-red-500' : 'hover:bg-slate-800'}`}>
-                                <span className="text-xs text-slate-400 font-bold">{snap.dateStr}</span>
-                                <span className="text-white font-black text-sm">{snapshots.length - idx}차 확정 데이터</span>
-                                <span className="text-xs text-emerald-400 font-bold flex items-center"><CheckCircle size={12} className="mr-1"/> {snap.timestamp}</span>
-                            </button>
-                        ))
-                    )}
-                </div>
-                
-                <div className={`flex-1 p-6 overflow-y-auto bg-[#0f172a] custom-scrollbar ${selectedSnapshot ? 'block' : 'hidden md:block'}`}>
-                    {selectedSnapshot ? (
-                        <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-                            <button onClick={() => setSelectedSnapshot(null)} className="md:hidden mb-4 bg-slate-800 text-white px-4 py-2 rounded-lg font-bold text-sm w-full flex items-center justify-center gap-2"><ChevronDown className="rotate-90"/> 목록으로 돌아가기</button>
-                            
-                            <h4 className="text-lg font-black text-white mb-4 flex items-center gap-2 border-b border-slate-700 pb-3"><Search size={20} className="text-yellow-400"/> 데이터 상세 보기 및 복원</h4>
-                            <div className="bg-[#1e293b] p-4 rounded-xl border border-slate-700/50 mb-4 flex justify-between items-center"><span className="text-sm text-slate-300 font-bold">최종 혼합 총량</span><span className="text-xl font-black text-yellow-400">{selectedSnapshot.totalFinal}g</span></div>
-                            <div className="mb-4">
-                                <h5 className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1 uppercase"><Layers size={14} className="text-red-400"/> 베이스 코트 내역</h5>
-                                <div className="space-y-2">
-                                    {selectedSnapshot.base?.filter((t: any) => t.code).map((t: any, i: number) => (
-                                        <div key={i} className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
-                                            <div className="flex items-center gap-3"><span className="text-white font-bold text-sm">WT {t.code.replace('WT ', '')}</span><span className="text-xs text-slate-500 truncate max-w-[120px]">{TONER_DB[t.code]?.role || ''}</span></div>
-                                            <span className="text-red-400 font-bold">{formatWeight(t.adjustedWeight)}g</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                            {selectedSnapshot.isThreeCoat && selectedSnapshot.pearl?.filter((t: any) => t.code).length > 0 && (
-                                <div className="mb-6">
-                                    <h5 className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1 uppercase"><Zap size={14} className="text-purple-400"/> 펄 코트 내역</h5>
-                                    <div className="space-y-2">
-                                        {selectedSnapshot.pearl?.filter((t: any) => t.code).map((t: any, i: number) => (
-                                            <div key={i} className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-purple-900/30">
-                                                <div className="flex items-center gap-3"><span className="text-white font-bold text-sm">WT {t.code.replace('WT ', '')}</span><span className="text-xs text-slate-500 truncate max-w-[120px]">{TONER_DB[t.code]?.role || ''}</span></div>
-                                                <span className="text-purple-400 font-bold">{formatWeight(t.adjustedWeight)}g</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                            {selectedSnapshot.isCandyCoat && (
-                                <div className="mb-6">
-                                    <h5 className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1 uppercase"><Beaker size={14} className="text-rose-400"/> 캔디 코트 내역</h5>
-                                    <div className="space-y-2">
-                                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-rose-900/30">
-                                            <div className="flex items-center gap-3"><span className="text-white font-bold text-sm">WT {selectedSnapshot.candyCode?.replace('WT ', '') || '코드없음'}</span><span className="text-xs text-slate-500 truncate max-w-[120px]">캔디 첨가제</span></div>
-                                            <span className="text-rose-400 font-bold">{formatWeight(selectedSnapshot.candyAdditive)}g</span>
-                                        </div>
-                                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
-                                            <span className="text-white font-bold text-sm">7500 클리어</span><span className="text-slate-400 font-bold">{formatWeight(selectedSnapshot.candyClear)}g</span>
-                                        </div>
-                                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
-                                            <span className="text-white font-bold text-sm">7205 경화제</span><span className="text-slate-400 font-bold">{formatWeight(selectedSnapshot.candyHardener)}g</span>
-                                        </div>
-                                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
-                                            <span className="text-white font-bold text-sm">신너</span><span className="text-slate-400 font-bold">{formatWeight(selectedSnapshot.candyThinner)}g</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                            {selectedSnapshot.isClearCoat && (
-                                <div className="mb-6">
-                                    <h5 className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1 uppercase"><Sun size={14} className="text-cyan-400"/> 투명 (Clear) 코트 배합 내역</h5>
-                                    <div className="space-y-2">
-                                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-cyan-900/30">
-                                            <span className="text-white font-bold text-sm">주제 ({selectedSnapshot.clearCode})</span><span className="text-cyan-400 font-bold">{formatWeight(selectedSnapshot.clearWeight)}g</span>
-                                        </div>
-                                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
-                                            <span className="text-white font-bold text-sm">경화제 ({selectedSnapshot.hardenerCode})</span><span className="text-slate-400 font-bold">{formatWeight(selectedSnapshot.hardenerWeight)}g</span>
-                                        </div>
-                                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
-                                            <span className="text-white font-bold text-sm">신너 ({selectedSnapshot.thinnerCode})</span><span className="text-slate-400 font-bold">{formatWeight(selectedSnapshot.thinnerWeight)}g</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-    <button onClick={() => restoreSnapshot(selectedSnapshot)} className="w-full bg-red-600 text-white font-black py-4 rounded-xl mt-4 hover:bg-red-500 shadow-[0_0_15px_rgba(79,70,229,0.4)] transition-all flex justify-center items-center gap-2 text-sm">
-        이 상태로 완벽하게 덮어쓰기 (복원)
-    </button>
-
-    {/* 🌟 현장 조색 막힘 해결 (구글 스마트 검색) */}
-    <div className="mt-4 pt-4 border-t border-slate-200 flex flex-col gap-3">
-        <div className="flex items-center gap-2">
-            <span className="text-xs font-black text-red-700 bg-red-50 px-2.5 py-1 rounded-lg">
-                🔍 현장 조색 막힘 해결 (구글 스마트 검색)
-            </span>
-        </div>
-        
-        <textarea
-            id="smartSearchQuery"
-            rows={2}
-            placeholder="예: [현재 배합 데이터] 측면에서 바이올렛 톤을 줄이고 싶은데 정면 색감은 유지하고 싶어. 어떤 안료를 미세 조정해야 할까?"
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-red-500 resize-none leading-relaxed"
-        />
-
-        <button
-            type="button"
-            onClick={() => {
-                const inputElem = document.getElementById('smartSearchQuery') as HTMLTextAreaElement;
-                const userQuery = inputElem?.value.trim() || "자동차 도장 조색 보정 방법 정측면 톤 조절";
-                const currentTonersSummary = toners.map(t => `${t.code} ${t.weight}g`).join(', ');
-                const finalSearchKeyword = `스피스헥커 조색 [${currentTonersSummary}] ${userQuery}`;
-                window.open(`https://www.google.com/search?q=${encodeURIComponent(finalSearchKeyword)}`, '_blank');
-            }}
-            className="w-full bg-red-600 hover:bg-red-700 text-white font-black py-3 rounded-xl transition-colors shadow-md text-xs flex items-center justify-center gap-2"
+        <div
+          className="fixed inset-0 bg-slate-950/80 z-[1000] flex items-center justify-center p-3 sm:p-4 backdrop-blur-sm animate-in fade-in"
+          onClick={() => setIsSnapshotModalOpen(false)}
         >
-            <span>📷 현재 배합 데이터 첨부하여 구글에 질문하기</span>
-        </button>
-    </div>
-</div>
-) : ( 
-                        <div className="flex flex-col items-center justify-center h-full text-slate-500 opacity-50">
-                            <History size={64} className="mb-4"/>
-                            <p className="font-bold">왼쪽에서 확인하실 수정 내역을 선택해주세요.</p>
+          <div
+            className="bg-[#1e293b] rounded-2xl w-[900px] max-w-full h-[88vh] shadow-2xl flex flex-col overflow-hidden border border-slate-700"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* 모달 헤더 */}
+            <div className="p-4 flex justify-between items-center border-b border-slate-700/50 bg-slate-900 shrink-0">
+              <h3 className="text-white font-bold flex items-center gap-2">
+                <History size={18} className="text-red-400" /> 현재 페이지 데이터 수정 내역 보기
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsSnapshotModalOpen(false)}
+                className="text-slate-400 hover:text-white bg-slate-800 p-1.5 rounded-full transition-colors"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* 상단 확정 데이터 가로 그리드 (저장된 데이터만 렌더링, 1줄 최대 5개) */}
+            <div className="shrink-0 border-b border-slate-700/60 bg-slate-900/70 p-3 max-h-[168px] overflow-y-auto custom-scrollbar">
+              {snapshots.length === 0 ? (
+                <div className="py-3 text-center text-slate-400 text-xs font-bold">확정된 기록이 없습니다.</div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  {snapshots.map((snap, idx) => {
+                    const isSelected = selectedSnapshot?.id === snap.id;
+                    return (
+                      <div
+                        key={snap.id}
+                        onClick={() => setSelectedSnapshot(snap)}
+                        className={`relative rounded-xl p-2.5 pr-7 border text-left transition-all cursor-pointer flex flex-col gap-0.5 ${
+                          isSelected ? 'bg-red-900/50 border-red-500 ring-1 ring-red-400/50' : 'bg-slate-800/80 border-slate-700 hover:bg-slate-800'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteSnapshot(snap.id);
+                          }}
+                          className="absolute top-1.5 right-1.5 text-slate-400 hover:text-red-400 bg-slate-900/70 hover:bg-slate-900 p-1 rounded-full transition-colors"
+                          title="이 차수 삭제"
+                        >
+                          <X size={11} />
+                        </button>
+                        <span className="text-[10px] text-slate-400 font-bold truncate">{snap.dateStr}</span>
+                        <span className="text-white font-black text-xs sm:text-sm truncate">{snapshots.length - idx}차 확정 데이터</span>
+                        <span className="text-[11px] text-emerald-400 font-bold flex items-center truncate">
+                          <CheckCircle size={11} className="mr-1 shrink-0" /> {snap.timestamp}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 하단 데이터 상세 보기 및 복원 영역 (상단 확정 줄 바로 아래에서 넓게 표시) */}
+            <div className="flex-1 p-4 sm:p-6 overflow-y-auto bg-[#0f172a] custom-scrollbar">
+              {selectedSnapshot ? (
+                <div className="animate-in fade-in duration-200">
+                  <h4 className="text-base sm:text-lg font-black text-white mb-4 flex items-center gap-2 border-b border-slate-700 pb-3">
+                    <Search size={18} className="text-yellow-400" /> 데이터 상세 보기 및 복원
+                  </h4>
+
+                  {/* 베이스 코트 내역 */}
+                  <div className="mb-4">
+                    <h5 className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1 uppercase">
+                      <Layers size={14} className="text-red-400" /> 베이스 코트 내역
+                    </h5>
+                    <div className="space-y-2">
+                      {selectedSnapshot.base?.filter((t: any) => t.code).map((t: any, i: number) => (
+                        <div key={i} className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
+                          <div className="flex items-center gap-3">
+                            <span className="text-white font-bold text-sm">WT {t.code.replace('WT ', '')}</span>
+                            <span className="text-xs text-slate-400 truncate max-w-[160px]">{TONER_DB[t.code]?.role || ''}</span>
+                          </div>
+                          <span className="text-red-400 font-bold">{formatWeight(t.adjustedWeight)}g</span>
                         </div>
-                    )}
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 최종 혼합 총량 (베이스 코트 마지막 안료 바로 아래, 투명 코트 위쪽) */}
+                  <div className="bg-[#1e293b] p-4 rounded-xl border border-slate-700/50 mb-5 flex justify-between items-center">
+                    <span className="text-sm text-slate-300 font-bold">최종 혼합 총량</span>
+                    <span className="text-xl font-black text-yellow-400">{selectedSnapshot.totalFinal}g</span>
+                  </div>
+
+                  {selectedSnapshot.isThreeCoat && selectedSnapshot.pearl?.filter((t: any) => t.code).length > 0 && (
+                    <div className="mb-5">
+                      <h5 className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1 uppercase">
+                        <Zap size={14} className="text-purple-400" /> 펄 코트 내역
+                      </h5>
+                      <div className="space-y-2">
+                        {selectedSnapshot.pearl?.filter((t: any) => t.code).map((t: any, i: number) => (
+                          <div key={i} className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-purple-900/30">
+                            <div className="flex items-center gap-3">
+                              <span className="text-white font-bold text-sm">WT {t.code.replace('WT ', '')}</span>
+                              <span className="text-xs text-slate-400 truncate max-w-[160px]">{TONER_DB[t.code]?.role || ''}</span>
+                            </div>
+                            <span className="text-purple-400 font-bold">{formatWeight(t.adjustedWeight)}g</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedSnapshot.isCandyCoat && (
+                    <div className="mb-5">
+                      <h5 className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1 uppercase">
+                        <Beaker size={14} className="text-rose-400" /> 캔디 코트 내역
+                      </h5>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-rose-900/30">
+                          <div className="flex items-center gap-3">
+                            <span className="text-white font-bold text-sm">WT {selectedSnapshot.candyCode?.replace('WT ', '') || '코드없음'}</span>
+                            <span className="text-xs text-slate-400 truncate max-w-[160px]">캔디 첨가제</span>
+                          </div>
+                          <span className="text-rose-400 font-bold">{formatWeight(selectedSnapshot.candyAdditive)}g</span>
+                        </div>
+                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
+                          <span className="text-white font-bold text-sm">7500 클리어</span>
+                          <span className="text-slate-300 font-bold">{formatWeight(selectedSnapshot.candyClear)}g</span>
+                        </div>
+                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
+                          <span className="text-white font-bold text-sm">7205 경화제</span>
+                          <span className="text-slate-300 font-bold">{formatWeight(selectedSnapshot.candyHardener)}g</span>
+                        </div>
+                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
+                          <span className="text-white font-bold text-sm">신너</span>
+                          <span className="text-slate-300 font-bold">{formatWeight(selectedSnapshot.candyThinner)}g</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedSnapshot.isClearCoat && (
+                    <div className="mb-5">
+                      <h5 className="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1 uppercase">
+                        <Sun size={14} className="text-cyan-400" /> 투명 (Clear) 코트 배합 내역
+                      </h5>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-cyan-900/30">
+                          <span className="text-white font-bold text-sm">주제 ({selectedSnapshot.clearCode})</span>
+                          <span className="text-cyan-400 font-bold">{formatWeight(selectedSnapshot.clearWeight)}g</span>
+                        </div>
+                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
+                          <span className="text-white font-bold text-sm">경화제 ({selectedSnapshot.hardenerCode})</span>
+                          <span className="text-slate-300 font-bold">{formatWeight(selectedSnapshot.hardenerWeight)}g</span>
+                        </div>
+                        <div className="flex justify-between items-center bg-[#1e293b] p-3 rounded-lg border border-slate-700/50">
+                          <span className="text-white font-bold text-sm">신너 ({selectedSnapshot.thinnerCode})</span>
+                          <span className="text-slate-300 font-bold">{formatWeight(selectedSnapshot.thinnerWeight)}g</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 하단 액션 버튼 1줄 2분할 (좌 50% / 우 50%) */}
+                  <div className="grid grid-cols-2 gap-3 mt-4">
+                    <button
+                      type="button"
+                      onClick={() => restoreSnapshot(selectedSnapshot)}
+                      className="w-full bg-red-600 hover:bg-red-500 text-white font-black py-3.5 px-3 rounded-xl shadow-md transition-all flex justify-center items-center gap-1.5 text-xs sm:text-sm"
+                    >
+                      현재 배합으로 (복원)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const inputElem = document.getElementById('smartSearchQuery') as HTMLTextAreaElement;
+                        const userQuery = inputElem?.value.trim() || '자동차 도장 조색 보정 방법 정측면 톤 조절';
+                        const baseSummary = (selectedSnapshot.base || [])
+                          .filter((t: any) => t.code)
+                          .map((t: any) => `${t.code} ${formatWeight(t.adjustedWeight)}g`)
+                          .join(', ');
+                        const pearlSummary = selectedSnapshot.isThreeCoat
+                          ? (selectedSnapshot.pearl || [])
+                              .filter((t: any) => t.code)
+                              .map((t: any) => `${t.code} ${formatWeight(t.adjustedWeight)}g`)
+                              .join(', ')
+                          : '';
+                        const formulaSummary = [
+                          baseSummary ? `베이스: ${baseSummary}` : '',
+                          pearlSummary ? `펄: ${pearlSummary}` : '',
+                        ].filter(Boolean).join(' / ');
+                        const restrictionPrefix = '현재 배합 상태에서만 알려줘. 현재 배합에서 벗어나지 말고 이 배합 기준으로만 답변해 줘.';
+                        const finalSearchKeyword = `${restrictionPrefix} [스피스헥커 조색 ${formulaSummary || '배합 데이터'}] ${userQuery}`;
+                        window.open(`https://www.google.com/search?q=${encodeURIComponent(finalSearchKeyword)}`, '_blank');
+                      }}
+                      className="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-3.5 px-3 rounded-xl shadow-md transition-all flex justify-center items-center gap-1.5 text-xs sm:text-sm"
+                    >
+                      현재 배합으로 구글 검색
+                    </button>
+                  </div>
+
+                  {/* 구글 스마트 검색 입력 영역 */}
+                  <div className="mt-4 pt-4 border-t border-slate-700/70 flex flex-col gap-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-black px-2.5 py-1 rounded-lg border text-red-300 bg-red-950/80 border-red-700/60">
+                        🔍 구글 스마트 검색
+                      </span>
+                    </div>
+                    <textarea
+                      id="smartSearchQuery"
+                      rows={2}
+                      placeholder="예: [현재 배합 데이터] 측면에서 바이올렛 톤을 줄이고 싶은데 정면 색감은 유지하고 싶어. 어떤 안료를 미세 조정해야 할까?"
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-bold text-slate-100 placeholder-slate-400 focus:outline-none focus:border-red-500 resize-none leading-relaxed"
+                    />
                   </div>
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="flex flex-col items-center justify-center h-full text-slate-500 opacity-60 py-10">
+                  <History size={56} className="mb-3" />
+                  <p className="font-bold text-sm">상단에서 확인하실 확정 데이터를 선택해주세요.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       {isBoardOpen && (
         <div className="fixed inset-0 bg-slate-900/80 z-[1000] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
           <div className="bg-slate-100 rounded-2xl w-[800px] max-w-full h-[85vh] shadow-2xl flex flex-col overflow-hidden border border-slate-300">
@@ -4189,14 +4119,24 @@ if (masterKey === ADMIN_PASSWORD) {
             </div>
             
             <div className="p-3 bg-white border-b border-slate-200 flex flex-col sm:flex-row justify-between gap-3 shrink-0">
-                <div className="flex gap-2 w-full sm:w-auto flex-wrap">
-                    {['전체', ...Array.from(new Set(boardPosts.map(p => p.brand).filter(Boolean)))].map(b => (
-                        <button key={b as string} onClick={() => setBoardBrandFilter(b as string)} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors whitespace-nowrap ${boardBrandFilter === b ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-300'}`}>{b as string}</button>
-                    ))}
+                <div className="flex gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 items-center">
+                    {['전체', '스피스헥커', '글라슈리트', '워터큐', ...Array.from(new Set(boardPosts.map(p => p.brand).filter(b => b && !['스피스헥커', '글라슈리트', '워터큐'].includes(b))))].map(b => {
+                        const cnt = b === '전체'
+                          ? boardPosts.length
+                          : ['스피스헥커', '글라슈리트', '워터큐'].includes(b as string)
+                            ? boardPosts.filter(p => getPostPaintBrand(p) === b || p.brand === b).length
+                            : boardPosts.filter(p => p.brand === b).length;
+                        return (
+                          <button key={b as string} onClick={() => setBoardBrandFilter(b as string)} className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors whitespace-nowrap flex items-center gap-1.5 ${boardBrandFilter === b ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-300'}`}>
+                            <span>{b as string}</span>
+                            <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${boardBrandFilter === b ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700'}`}>{cnt}</span>
+                          </button>
+                        );
+                    })}
                 </div>
                 <div className="flex gap-2 flex-1 max-w-md">
                     <div className="relative flex-1">
-                        <input type="text" value={boardSearch} onChange={e=>setBoardSearch(e.target.value)} placeholder="차량번호, 컬러코드, 차종, 작업내용 검색" className="w-full bg-slate-50 border border-slate-300 text-sm px-3 py-1.5 rounded-lg pl-9 focus:outline-none focus:border-emerald-500 shadow-sm" />
+                        <input type="text" value={boardSearch} onChange={e=>setBoardSearch(e.target.value)} placeholder="브랜드, 컬러코드, 특이사항 동시 검색" className="w-full bg-slate-50 border border-slate-300 text-sm px-3 py-1.5 rounded-lg pl-9 focus:outline-none focus:border-emerald-500 shadow-sm" />
                         <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
                     </div>
                     <button onClick={saveToBoard} className="bg-emerald-600 text-white px-4 py-1.5 rounded-lg font-bold text-xs shadow-md hover:bg-emerald-700 transition-colors shrink-0 whitespace-nowrap flex items-center gap-1"><Plus size={14}/> 현재 배합 등록</button>
@@ -4205,10 +4145,10 @@ if (masterKey === ADMIN_PASSWORD) {
 
             <div className="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-3 bg-slate-100">
                 {boardPosts.filter(p => {
-                    const passBrandFilter = boardBrandFilter === '전체' || p.brand === boardBrandFilter;
+                    const passBrandFilter = boardBrandFilter === '전체' || p.brand === boardBrandFilter || getPostPaintBrand(p) === boardBrandFilter;
                     const searchLower = boardSearch.toLowerCase();
                     const pBrand = getPostPaintBrand(p).toLowerCase();
-                    const passSearch = !searchLower || pBrand.includes(searchLower) || String(p.vehicleNumber || '').toLowerCase().includes(searchLower) || String(p.carModel || '').toLowerCase().includes(searchLower) || String(p.brand || '').toLowerCase().includes(searchLower) || String(p.code || '').toLowerCase().includes(searchLower) || String(p.spec || '').toLowerCase().includes(searchLower) || String(p.author || '').toLowerCase().includes(searchLower);
+                    const passSearch = pBrand.includes(searchLower) || p.brand.toLowerCase().includes(searchLower) || p.code.toLowerCase().includes(searchLower) || p.spec.toLowerCase().includes(searchLower);
                     return passBrandFilter && passSearch;
                 }).map(post => (
                     <div key={post.id} onClick={() => handleOpenPost(post)} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition-all cursor-pointer group flex flex-col gap-2">
@@ -4220,7 +4160,7 @@ if (masterKey === ADMIN_PASSWORD) {
                             </div>
                             <div className="flex flex-col items-end gap-1.5 mt-0.5">
                                 <span className="text-xs text-slate-400 font-medium flex items-center gap-1"><Calendar size={12}/> {post.date}</span>
-{(((post as any).authorDeviceId && (post as any).authorDeviceId === localStorage.getItem('hitec_device_id')) || 
+{(isAdminMode || ((post as any).authorDeviceId && (post as any).authorDeviceId === localStorage.getItem('hitec_device_id')) || 
   (!(post as any).authorDeviceId && authForm?.name && authForm.name !== '현장작업자' && post.author === (authForm.location + ' ' + authForm.name))) && (
     <button onClick={(e) => deleteBoardPost(post.id, e)} className="text-slate-400 hover:text-white hover:bg-red-500 px-2 py-1 rounded transition-colors flex items-center gap-1 font-bold text-[10px]" title="이 시편 삭제">🗑️ 삭제</button>
 )}
@@ -4228,12 +4168,6 @@ if (masterKey === ADMIN_PASSWORD) {
                             </div>
                         </div>
                         <p className="text-sm text-slate-600 font-bold mb-1 break-keep mt-1">{post.spec}</p>
-                        {((post as any).pigmentCost !== undefined || (post as any).clearCost !== undefined) && (
-                            <div className="mt-1 mb-1.5 inline-flex flex-wrap items-center gap-2 bg-teal-50 border border-teal-200 text-teal-900 text-[11px] font-bold px-2.5 py-1 rounded-lg">
-                                <span>🎨 안료 {Number(Number((post as any).pigmentGrams || 0).toFixed(1))}g (<b>{Number((post as any).pigmentCost || 0).toLocaleString()}원</b>)</span>
-                                <span>✨ 클리어 {Number(Number((post as any).clearGrams || 0).toFixed(1))}g (<b>{Number((post as any).clearCost || 0).toLocaleString()}원</b>)</span>
-                            </div>
-                        )}
                         
                         {post.images && post.images.length > 0 && (
                             <div className="mb-2 flex flex-wrap gap-1.5 mt-2">
@@ -4304,9 +4238,9 @@ if (masterKey === ADMIN_PASSWORD) {
                         </>
                     )}
 
-                    {Array.isArray(viewingPost?.images) && viewingPost.images.length > 0 && (
+                    {viewingPost.images && viewingPost.images.length > 0 && (
                         <div className="flex flex-col gap-3 mt-4">
-                            {(Array.isArray(viewingPost?.images) ? viewingPost.images : []).map((imgUrl: string, imgIdx: number) => (
+                            {viewingPost.images.map((imgUrl: string, imgIdx: number) => (
                                 <div key={imgIdx} className="w-full bg-slate-100 rounded-xl overflow-hidden border border-slate-300 shadow-inner flex flex-col">
                                     <div className="flex justify-between items-center bg-slate-800 p-2">
                                         <span className="text-white text-xs font-bold pl-2">📷 첨부된 사진 {imgIdx + 1}</span>
@@ -4347,14 +4281,14 @@ if (masterKey === ADMIN_PASSWORD) {
                         <div className="flex-1">
                             <h4 className="text-sm font-black text-slate-800 mb-2 flex items-center gap-1"><Sliders size={14} className="text-red-500"/> 베이스 코트 배합</h4>
                             <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
-                                {(Array.isArray(viewingPost?.baseFormula) ? viewingPost.baseFormula : []).map((t:any, i:number) => (<div key={i} className="flex justify-between items-center border-b border-slate-100 pb-2 last:border-0 last:pb-0"><span className="font-bold text-slate-700">{t.code}</span><span className="text-red-600 font-black text-sm">{t.adjustedWeight}g</span></div>))}
+                                {viewingPost.baseFormula.map((t:any, i:number) => (<div key={i} className="flex justify-between items-center border-b border-slate-100 pb-2 last:border-0 last:pb-0"><span className="font-bold text-slate-700">{t.code}</span><span className="text-red-600 font-black text-sm">{t.adjustedWeight}g</span></div>))}
                             </div>
                         </div>
                         {viewingPost.isThreeCoat && (
                             <div className="flex-1">
                                 <h4 className="text-sm font-black text-slate-800 mb-2 flex items-center gap-1"><Zap size={14} className="text-purple-500"/> 펄 코트 배합</h4>
                                 <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
-                                    {(Array.isArray(viewingPost?.pearlFormula) ? viewingPost.pearlFormula : []).map((t:any, i:number) => (<div key={i} className="flex justify-between items-center border-b border-slate-100 pb-2 last:border-0 last:pb-0"><span className="font-bold text-slate-700">{t.code}</span><span className="text-purple-600 font-black text-sm">{t.adjustedWeight}g</span></div>))}
+                                    {viewingPost.pearlFormula.map((t:any, i:number) => (<div key={i} className="flex justify-between items-center border-b border-slate-100 pb-2 last:border-0 last:pb-0"><span className="font-bold text-slate-700">{t.code}</span><span className="text-purple-600 font-black text-sm">{t.adjustedWeight}g</span></div>))}
                                 </div>
                             </div>
                         )}
@@ -4388,6 +4322,7 @@ if (masterKey === ADMIN_PASSWORD) {
         </div>
       )}
 
+      <ToningGuideModal isOpen={isToningGuideOpen} onClose={() => setIsToningGuideOpen(false)} brandTheme="red" />
       {isGlossaryModalOpen && (
         <div className="fixed inset-0 bg-slate-900/80 z-[3000] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-2xl w-[750px] max-w-full h-[85vh] shadow-2xl flex flex-col overflow-hidden border border-slate-200">
@@ -4712,21 +4647,6 @@ if (masterKey === ADMIN_PASSWORD) {
             <div className="p-4 bg-red-600 flex justify-between items-center text-white shrink-0">
               <h3 className="font-bold flex items-center gap-2"><MessageSquare size={18}/> 현장 실시간 톡방</h3>
               <div className="flex items-center gap-1.5">
-                <div className="px-4 py-2 border-b bg-red-50 border-red-200 text-red-800 flex items-center justify-between gap-2 text-xs font-bold shrink-0">
-              <span>📍 지점: {isAdminMode ? (adminChatBranchFilter === 'ALL' ? '전체 지점 (관리자)' : adminChatBranchFilter) : (authForm?.location?.trim() || '전체 지점')}</span>
-              {isAdminMode && (
-                <select
-                  value={adminChatBranchFilter}
-                  onChange={(e) => setAdminChatBranchFilter(e.target.value)}
-                  className="bg-white border border-slate-300 text-slate-800 rounded px-2 py-1 text-[11px] font-bold focus:outline-none"
-                >
-                  <option value="ALL">전체 지점 보기</option>
-                  {Array.from(new Set([...chatMessages.map((m: any) => (m.branch || '').trim()), ...authorizedUsers.map((u: any) => (u.branch || '').trim())].filter(Boolean))).sort().map((b) => (
-                    <option key={b} value={b}>{b}</option>
-                  ))}
-                </select>
-              )}
-            </div>
                 {selectedChatIds.length > 0 && (
                   <button
                     type="button"
@@ -4734,14 +4654,20 @@ if (masterKey === ADMIN_PASSWORD) {
                       const myDeviceId = localStorage.getItem('hitec_device_id');
                       const selectedMsgs = chatMessages.filter((m: any) => selectedChatIds.includes(String(m.id)));
                       const hasOthersMsg = selectedMsgs.some((m: any) => {
-                        const isMyMsg = (m.senderDeviceId && m.senderDeviceId === myDeviceId) || (authForm?.name && m.sender === `${authForm?.location || ''} ${authForm?.name || ''}`.trim());
+                        const isMyMsg = (m.senderDeviceId && m.senderDeviceId === myDeviceId) || (authForm?.name && m.sender?.includes(authForm.name));
                         return !isMyMsg;
                       });
-                      if (hasOthersMsg && !isAdminMode) {
-                        alert("⛔ 본인 또는 총괄 관리자만 메시지를 삭제할 수 있습니다.");
-                        return;
+
+                      if (hasOthersMsg) {
+                        const pw = prompt(`⛔ [관리자 권한 요청]\n다른 작업자의 글이 포함되어 있습니다.\n선택한 ${selectedChatIds.length}개 메시지를 영구 삭제하려면 관리자 코드를 입력하세요:`);
+                        if (pw !== "73046640") {
+                          if (pw !== null) alert("🚫 관리자 코드가 일치하지 않습니다.");
+                          return;
+                        }
+                      } else {
+                        if (!window.confirm(`선택한 ${selectedChatIds.length}개의 내 메시지를 영구 삭제하시겠습니까?`)) return;
                       }
-                      if (!window.confirm(`선택한 ${selectedChatIds.length}개 메시지를 영구 삭제하시겠습니까?`)) return;
+
                       try {
                         await Promise.all(selectedChatIds.map((id) => deleteDoc(doc(db, "chat_messages", String(id)))));
                         setChatMessages((prev: any[]) => prev.filter((item: any) => !selectedChatIds.includes(String(item.id))));
@@ -4758,14 +4684,36 @@ if (masterKey === ADMIN_PASSWORD) {
                 )}
                 <button
                   type="button"
+                  onClick={async () => {
+                    const pw = prompt("⛔ [관리자 전체 삭제]\n톡방의 모든 대화 내용을 영구 삭제하려면 관리자 코드를 입력하세요:");
+                    if (pw !== "73046640") {
+                      if (pw !== null) alert("🚫 관리자 코드가 일치하지 않습니다.");
+                      return;
+                    }
+                    if (!window.confirm("정말 톡방의 모든 메시지를 영구 삭제하시겠습니까?")) return;
+                    try {
+                      const snap = await getDocs(collection(db, "chat_messages"));
+                      await Promise.all(snap.docs.map((d) => deleteDoc(doc(db, "chat_messages", d.id))));
+                      setChatMessages([]);
+                      setSelectedChatIds([]);
+                    } catch (err) {
+                      console.error("전체 삭제 에러:", err);
+                      alert("전체 삭제 중 오류가 발생했습니다.");
+                    }
+                  }}
+                  className="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-lg transition-colors"
+                >
+                  🗑️ 전체삭제
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     setIsChatOpen(false);
                     setSelectedChatIds([]);
                   }}
-                  className="hover:bg-red-700 p-1.5 rounded-full transition-colors shrink-0"
-                  title="톡방 닫기"
+                  className="hover:bg-red-700 p-1.5 rounded-full transition-colors"
                 >
-                  <X size={18}/>
+                  <X size={16}/>
                 </button>
               </div>
             </div>
@@ -4785,7 +4733,7 @@ if (masterKey === ADMIN_PASSWORD) {
                   아직 전송된 메시지가 없습니다.<br/>첫 메시지를 남겨보세요!
                 </div>
               )}
-              {chatMessages.filter((msg: any) => !isAdminMode || adminChatBranchFilter === 'ALL' || (msg.branch || '').trim() === adminChatBranchFilter).map((msg: any) => {
+              {chatMessages.map((msg: any) => {
                 const isMe = authForm?.name && msg.sender?.includes(authForm.name);
                 const msgIdStr = String(msg.id);
                 const isChecked = selectedChatIds.includes(msgIdStr);
@@ -4806,7 +4754,6 @@ if (masterKey === ADMIN_PASSWORD) {
                       <span className="text-[9px] text-slate-400 font-medium">{timeString}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      {(isAdminMode || (msg.senderDeviceId && msg.senderDeviceId === localStorage.getItem('hitec_device_id')) || (authForm?.name && msg.sender === `${authForm?.location || ''} ${authForm?.name || ''}`.trim())) && (
                       <input
                         type="checkbox"
                         checked={isChecked}
@@ -4820,7 +4767,6 @@ if (masterKey === ADMIN_PASSWORD) {
                         className="w-4 h-4 accent-amber-500 cursor-pointer shrink-0"
                         title="선택 삭제용 체크박스"
                       />
-                      )}
                       <div className={`p-3 rounded-xl shadow-sm text-sm font-bold ${isChecked ? 'ring-2 ring-amber-400 ' : ''}${isMe ? 'bg-red-600 text-white rounded-tr-none' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'}`}>
                         {msg.text}
                       </div>
@@ -4829,9 +4775,9 @@ if (masterKey === ADMIN_PASSWORD) {
                         onClick={async () => {
                           const myDeviceId = localStorage.getItem('hitec_device_id');
                           const isMyMsg = (msg.senderDeviceId && msg.senderDeviceId === myDeviceId) || (authForm?.name && msg.sender?.includes(authForm.name));
-                          if (!isMyMsg) {
+                          if (!isMyMsg && !isAdminMode) {
                             const pw = prompt("⛔ [관리자 권한 요청]\n다른 작업자의 메시지입니다. 영구 삭제하려면 관리자 코드를 입력하세요:");
-                            if (pw !== ADMIN_PASSWORD) {
+                            if (pw !== "73046640") {
                               if (pw !== null) alert("🚫 관리자 코드가 일치하지 않습니다.");
                               return;
                             }
