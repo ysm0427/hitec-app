@@ -54,6 +54,12 @@ if (!TONER_DB['PP 901']) TONER_DB['PP 901'] = { role: '미세 실버 펄', type:
 // 🔄 가장 최신 패치(V2.9)의 날짜와 버전을 상단 배지에 자동 연동
 const PATCH_HISTORY = [
   {
+    version: "2026.12.11 V7.0-FIX",
+    date: "2026.12.11",
+    title: "V7.0-FIX 3사 단일 통합 인원(31명+ 누적 원상 복구) · 실시간 초록불 분리 · iOS/PWA 스크롤 완전 잠금",
+    details: "① [3사 공통] 기존 Firestore active_users 누적 명단(31명+) 읽기 전용 원상 복구 및 지점·앱 격리 필터 완전 제거(하이텍·글라슈리트·워터큐 동일 명단·동일 실시간 접속 인원 공유) ② [3사 공통] 사람(지점+이름) 단위 온라인 상태 분리(presence_sessions: 60초 하트비트·150초 만료·KST 자정 자동 오프라인)로 Spark 무료 한도 준수 및 다중 기기/앱 중복 카운트 방지 ③ [3사 공통] 인증된 관리자 단독 '관리자' 표기 및 접속 인원 카운트 제외 ④ [3사 공통] 모든 모달 오픈 시 window.scrollY 저장 + body position:fixed 잠금 + overscroll-behavior:contain 적용으로 iOS Safari/PWA 배경 스크롤 완벽 차단 ⑤ [hitec-app] WT 144 로트 번호 경고 카드 하단 유지 · [3사 공통] 수정 내역 모달·구글 스마트 검색·안료별 고정 메모·기초·실전 조색 가이드 완비"
+  },
+  {
     version: "2026.12.11 V7.0",
     date: "2026.12.11",
     title: "V7.0 실시간 접속 인원(Spark 무료 한도) · KST 자정 자동 로그아웃 · [로그아웃] 배치 · WT144 카드 하단 경고 (3사 공통)",
@@ -189,7 +195,7 @@ const PATCH_HISTORY = [
 
 // 🔄 배열의 첫 번째(최신) 항목을 읽어와 상단 배지에 자동 반영
 
-const LAST_PATCH_DATE = "2026.12.11 (V7.0 통합 패치)";
+const LAST_PATCH_DATE = "2026.12.11 (V7.0-FIX 3사 단일 통합 인원·모바일 스크롤 잠금)";
 
 const GUIDE_IMAGES: Record<string, any[]> = {
   theory: [
@@ -483,6 +489,12 @@ const getKstDateString = (dateObj: Date = new Date()): string => {
   }).format(dateObj);
 };
 
+const getPresenceDocId = (branch?: string, name?: string): string => {
+  const b = (branch || '미입력').trim() || '미입력';
+  const n = (name || '현장작업자').trim() || '현장작업자';
+  return `${b}__${n}`.replace(/[\/.#$\[\]\s]+/g, '_');
+};
+
 const ADMIN_PASSWORD = "73046640";
 
 const PAINT_BRAND_OPTIONS = ['워터큐', 'PPG', '스피스헥커', '글라슈리트', '엑솔타(크로막스)', '직접 입력'];
@@ -627,10 +639,10 @@ export default function App() {
 
   const handleManualLogout = async () => {
     try {
-      const deviceId = localStorage.getItem('hitec_device_id');
-      if (deviceId && !isAdminMode) {
-        await setDoc(doc(db, "active_users", deviceId), {
-          isActive: false,
+      if (!isAdminMode && authForm?.name?.trim()) {
+        const pId = getPresenceDocId(authForm.location, authForm.name);
+        await setDoc(doc(db, "presence_sessions", pId), {
+          online: false,
           lastSeen: 0,
           loggedOutAt: Date.now(),
         }, { merge: true }).catch(() => {});
@@ -645,10 +657,10 @@ export default function App() {
 
   const handleMidnightAutoLogout = async () => {
     try {
-      const deviceId = localStorage.getItem('hitec_device_id');
-      if (deviceId && !isAdminMode) {
-        await setDoc(doc(db, "active_users", deviceId), {
-          isActive: false,
+      if (!isAdminMode && authForm?.name?.trim()) {
+        const pId = getPresenceDocId(authForm.location, authForm.name);
+        await setDoc(doc(db, "presence_sessions", pId), {
+          online: false,
           lastSeen: 0,
           expiredAt: Date.now(),
         }, { merge: true }).catch(() => {});
@@ -838,28 +850,39 @@ export default function App() {
       setIsAdminMode(false);
       localStorage.setItem('hitec_agreed_terms', 'true');
       localStorage.setItem('hitec_saved_auth_profile', JSON.stringify({ ...authForm, mainPaint: resolvedMainPaint }));
-      await setDoc(doc(db, "active_users", deviceId), {
-        company: authForm.company.trim(),
-        location: targetLocation,
-        brand: authForm.company.trim(),
+      const existingUserDoc = await getDoc(doc(db, "active_users", deviceId)).catch(() => null);
+      if (!existingUserDoc || !existingUserDoc.exists()) {
+        await setDoc(doc(db, "active_users", deviceId), {
+          company: authForm.company.trim(),
+          location: targetLocation,
+          brand: authForm.company.trim(),
+          branch: targetLocation,
+          name: targetName,
+          age: String(authForm.age).trim() || '미입력',
+          role: authForm.role,
+          mainPaint: resolvedMainPaint || 'hitec-app',
+          photo: authForm.photo || '',
+          date: nowKor,
+          device: deviceType,
+          ip: publicIp || '',
+          isAdmin: false,
+          loginCount: 1,
+          lastLoginKor: nowKor,
+          lastLoginAt: Date.now(),
+          connectedAt: Date.now()
+        }, { merge: true });
+      }
+      const pId = getPresenceDocId(targetLocation, targetName);
+      await setDoc(doc(db, "presence_sessions", pId), {
+        online: true,
+        lastSeen: Date.now(),
+        sessionDate: getKstDateString(),
         branch: targetLocation,
         name: targetName,
-        age: String(authForm.age).trim() || '미입력',
-        role: authForm.role,
-        mainPaint: resolvedMainPaint || '스피스헥커',
-        photo: authForm.photo || '',
-        date: nowKor,
+        brand: authForm.company.trim(),
         device: deviceType,
-        ip: publicIp || '',
-        isAdmin: false,
-        isActive: true,
-        sessionDate: getKstDateString(),
-        lastSeen: Date.now(),
-        lastActiveAt: Date.now(),
-        lastLoginAt: Date.now(),
-        forceLogout: false,
-        connectedAt: Date.now()
-      });
+        role: authForm.role,
+      }, { merge: true });
       localStorage.setItem('hitec_auth_data', JSON.stringify({ timestamp: Date.now(), sessionDate: getKstDateString() }));
     } catch (err) {
       console.error("전송 오류:", err);
@@ -1022,6 +1045,9 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
     let isCurrentlyActive = true;
     const IDLE_LIMIT_MS = 150000; // 2분 30초 무조작 시 모바일/패드 활성 제외
 
+    let cachedMasterUsers: any[] | null = null;
+    let presenceDocRef: any = null;
+
     const checkKstMidnight = () => {
       try {
         const authRaw = localStorage.getItem('hitec_auth_data');
@@ -1037,13 +1063,13 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
     };
 
     const markActiveStatus = async (active: boolean) => {
-      if (!myDocRef || isAdminMode || localStorage.getItem('hitec_is_admin') === 'true') return;
+      if (!presenceDocRef || isAdminMode || localStorage.getItem('hitec_is_admin') === 'true') return;
       isCurrentlyActive = active;
       try {
-        await setDoc(myDocRef, {
-          isActive: active,
+        await setDoc(presenceDocRef, {
+          online: active,
           sessionDate: getKstDateString(),
-          ...(active ? { lastSeen: Date.now(), lastActiveAt: Date.now() } : { lastInactiveAt: Date.now() })
+          ...(active ? { lastSeen: Date.now() } : { lastInactiveAt: Date.now() })
         }, { merge: true });
       } catch (e) {}
     };
@@ -1060,72 +1086,103 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
       }, IDLE_LIMIT_MS);
     };
 
-    const fetchActiveUsers = async () => {
+    const fetchMasterAndPresence = async (forceRefreshMaster = false) => {
       try {
-        const snapshot = await getDocs(collection(db, "active_users"));
+        if (!cachedMasterUsers || forceRefreshMaster) {
+          const masterSnap = await getDocs(collection(db, "active_users"));
+          cachedMasterUsers = masterSnap.docs
+            .filter((docItem) => docItem.data()?.forceLogout !== true)
+            .map((docItem) => {
+              const d = docItem.data();
+              return {
+                id: docItem.id,
+                brand: d.brand || d.company || '미입력',
+                branch: (d.branch || d.location || '미입력').trim() || '미입력',
+                name: (d.name || '이름없음').trim() || '이름없음',
+                age: d.age || '미입력',
+                role: d.role || '사원',
+                mainPaint: d.mainPaint || 'hitec-app',
+                photo: d.photo || '',
+                date: d.date || '기록없음',
+                lastLoginKor: d.lastLoginKor || d.date || '기록없음',
+                lastLoginAt: Number(d.lastLoginAt || d.connectedAt || 0),
+                loginCount: Number(d.loginCount || 1),
+                device: d.device || 'PC',
+                isAdmin: Boolean(d.isAdmin || d.role === '관리자'),
+                isActive: false,
+                connectedAt: Number(d.connectedAt || 0)
+              };
+            });
+        }
+
+        const presenceSnap = await getDocs(collection(db, "presence_sessions"));
         const todayKst = getKstDateString();
         const nowMs = Date.now();
-        const allDocs = snapshot.docs.filter((docItem) => docItem.data()?.forceLogout !== true).map((docItem) => {
-          const d = docItem.data();
-          const dev = d.device || 'PC';
-          const lastSeenMs = Number(d.lastSeen || d.lastActiveAt || d.connectedAt || 0);
-          const sameKstDay = !d.sessionDate || d.sessionDate === todayKst;
+        const onlineMap = new Map<string, any>();
+
+        presenceSnap.docs.forEach((docItem) => {
+          const p = docItem.data();
+          const lastSeenMs = Number(p.lastSeen || 0);
+          const sameKstDay = !p.sessionDate || p.sessionDate === todayKst;
           const notExpired = (nowMs - lastSeenMs) <= 150000;
-          const activeNow = d.isActive !== false && sameKstDay && notExpired;
-          return {
-            id: docItem.id,
-            brand: d.brand || d.company || '미입력',
-            branch: d.branch || d.location || '미입력',
-            name: d.name || '이름없음',
-            age: d.age || '미입력',
-            role: d.role || '사원',
-            mainPaint: d.mainPaint || 'hitec-app',
-            photo: d.photo || '',
-            date: d.date || '기록없음',
-            lastLoginKor: d.lastLoginKor || d.date || '기록없음',
-            lastLoginAt: Number(d.lastLoginAt || d.connectedAt || 0),
-            loginCount: Number(d.loginCount || 1),
-            device: dev,
-            isAdmin: Boolean(d.isAdmin || d.role === '관리자'),
-            isActive: activeNow,
-            connectedAt: Number(d.connectedAt || 0)
-          };
-        });
-
-        setAllRawUsers(allDocs.sort((a, b) => b.lastLoginAt - a.lastLoginAt));
-
-        const myBranch = (authForm?.location || '').trim();
-        const adminFlagNow = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true';
-        const visibleUsers = allDocs.filter(u => {
-          if (u.isAdmin || u.role === '관리자') return false;
-          if (!u.isActive) return false;
-          if (!adminFlagNow && myBranch && u.branch !== myBranch) return false;
-          return true;
-        });
-
-        const userMap = new Map();
-        visibleUsers.forEach(u => {
-          const key = `${u.branch}_${u.name}`;
-          const prev = userMap.get(key);
-          if (!prev) {
-            userMap.set(key, u);
-          } else {
-            const mergedCount = Math.max(prev.loginCount || 1, u.loginCount || 1);
-            const mergedActive = prev.isActive || u.isActive;
-            const newer = (u.lastLoginAt || u.connectedAt) >= (prev.lastLoginAt || prev.connectedAt) ? u : prev;
-            userMap.set(key, { ...newer, loginCount: mergedCount, isActive: mergedActive });
+          const isOnline = p.online === true && sameKstDay && notExpired;
+          if (isOnline && p.name) {
+            const key = `${(p.branch || '미입력').trim()}_${(p.name || '').trim()}`;
+            onlineMap.set(key, p);
           }
         });
-        const liveUsers = Array.from(userMap.values());
-        liveUsers.sort((a, b) => (Number(b.isActive) - Number(a.isActive)) || ((b.lastLoginAt || b.connectedAt) - (a.lastLoginAt || a.connectedAt)));
-        setAuthorizedUsers(liveUsers);
+
+        setAllRawUsers([...cachedMasterUsers].sort((a, b) => b.lastLoginAt - a.lastLoginAt));
+
+        // 3사 통합 단일 마스터 명단: 관리자만 집계 제외, 지점/앱 격리 필터 없이 누적 31명+ 전체 표시
+        const userMap = new Map<string, any>();
+        cachedMasterUsers.forEach(u => {
+          if (u.isAdmin || u.role === '관리자') return;
+          const key = `${u.branch}_${u.name}`;
+          const isOnlineNow = onlineMap.has(key);
+          const prev = userMap.get(key);
+          if (!prev) {
+            userMap.set(key, { ...u, isActive: isOnlineNow });
+          } else {
+            const mergedCount = Math.max(prev.loginCount || 1, u.loginCount || 1);
+            const newer = (u.lastLoginAt || u.connectedAt) >= (prev.lastLoginAt || prev.connectedAt) ? u : prev;
+            userMap.set(key, { ...newer, loginCount: mergedCount, isActive: prev.isActive || isOnlineNow });
+          }
+        });
+
+        // 마스터 명단에 아직 없는 신규 실시간 접속자도 병합
+        onlineMap.forEach((p, key) => {
+          if (!userMap.has(key) && p.role !== '관리자') {
+            userMap.set(key, {
+              id: key,
+              brand: p.brand || '미입력',
+              branch: (p.branch || '미입력').trim(),
+              name: (p.name || '').trim(),
+              age: '미입력',
+              role: p.role || '사원',
+              mainPaint: 'hitec-app',
+              photo: '',
+              date: todayKst,
+              lastLoginKor: new Date(p.lastSeen || nowMs).toLocaleString('ko-KR'),
+              lastLoginAt: Number(p.lastSeen || nowMs),
+              loginCount: 1,
+              device: p.device || 'PC',
+              isAdmin: false,
+              isActive: true,
+              connectedAt: Number(p.lastSeen || nowMs)
+            });
+          }
+        });
+
+        const mergedUsers = Array.from(userMap.values());
+        mergedUsers.sort((a, b) => (Number(b.isActive) - Number(a.isActive)) || ((b.lastLoginAt || b.connectedAt) - (a.lastLoginAt || a.connectedAt)));
+        setAuthorizedUsers(mergedUsers);
       } catch (e) {}
     };
 
     const registerAndListen = async () => {
       if (checkKstMidnight()) return;
       const deviceType = detectDeviceCategory();
-      const nowKor = new Date().toLocaleString('ko-KR');
 
       let currentProfile = authForm;
       const savedProfileStr = localStorage.getItem('hitec_saved_auth_profile');
@@ -1133,55 +1190,31 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
         try { currentProfile = JSON.parse(savedProfileStr); } catch (e) {}
       }
 
-      myDocRef = doc(db, "active_users", deviceId!);
-      const existingSnap = await getDoc(myDocRef).catch(() => null);
-      if (existingSnap && existingSnap.exists() && existingSnap.data()?.forceLogout === true) {
-        return;
-      }
-
-      const nowMs = Date.now();
-      const lastCountAt = Number(localStorage.getItem('hitec_last_login_count_at') || '0');
-      const prevCount = Number(existingSnap?.data()?.loginCount || 0);
-      let nextLoginCount = prevCount || 1;
-      let updateLastLogin = false;
-      if (!lastCountAt || (nowMs - lastCountAt > 30000)) {
-        nextLoginCount = prevCount + 1;
-        localStorage.setItem('hitec_last_login_count_at', String(nowMs));
-        updateLastLogin = true;
-      }
-
       const adminFlag = isAdminMode || localStorage.getItem('hitec_is_admin') === 'true' || currentProfile.role === '관리자';
       if (adminFlag) {
-        await fetchActiveUsers();
+        await fetchMasterAndPresence(true);
         return;
       }
 
-      const paintVal = (currentProfile.mainPaint === '직접 입력' ? currentProfile.customMainPaint : currentProfile.mainPaint) || 'hitec-app';
-      await setDoc(myDocRef, {
-        company: currentProfile.company?.trim() || '미입력',
-        location: currentProfile.location?.trim() || '미입력',
-        brand: currentProfile.company?.trim() || '미입력',
-        branch: currentProfile.location?.trim() || '미입력',
-        name: currentProfile.name?.trim() || '현장작업자',
-        age: currentProfile.age || '미입력',
-        role: currentProfile.role || '사원',
-        mainPaint: paintVal,
-        photo: currentProfile.photo || '',
-        date: existingSnap?.data()?.date || nowKor,
-        device: deviceType,
-        isAdmin: false,
-        isActive: document.visibilityState !== 'hidden',
+      const branchVal = (currentProfile.location || '미입력').trim() || '미입력';
+      const nameVal = (currentProfile.name || '현장작업자').trim() || '현장작업자';
+      const pId = getPresenceDocId(branchVal, nameVal);
+      presenceDocRef = doc(db, "presence_sessions", pId);
+
+      await setDoc(presenceDocRef, {
+        online: document.visibilityState !== 'hidden',
+        lastSeen: Date.now(),
         sessionDate: getKstDateString(),
-        lastSeen: nowMs,
-        lastActiveAt: nowMs,
-        loginCount: nextLoginCount,
-        ...(updateLastLogin || !existingSnap?.data()?.lastLoginKor ? { lastLoginAt: nowMs, lastLoginKor: nowKor } : {}),
-        forceLogout: false,
-        connectedAt: nowMs
-      }, { merge: true });
+        branch: branchVal,
+        name: nameVal,
+        brand: (currentProfile.company || '미입력').trim() || '미입력',
+        device: deviceType,
+        role: currentProfile.role || '사원',
+      }, { merge: true }).catch(() => {});
+
       isRegistered = true;
       resetIdleTimer();
-      await fetchActiveUsers();
+      await fetchMasterAndPresence(true);
     };
 
     registerAndListen();
@@ -1190,7 +1223,7 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
       if (checkKstMidnight()) return;
       if (document.visibilityState === 'visible') {
         await markActiveStatus(true);
-        await fetchActiveUsers();
+        await fetchMasterAndPresence(false);
       }
     }, 60000);
 
@@ -1209,14 +1242,14 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
       } else if (document.visibilityState === 'visible') {
         if (checkKstMidnight()) return;
         markActiveStatus(true);
-        fetchActiveUsers();
+        fetchMasterAndPresence(true);
         resetIdleTimer();
       }
     };
     const handleWindowFocus = () => {
       if (checkKstMidnight()) return;
       markActiveStatus(true);
-      fetchActiveUsers();
+      fetchMasterAndPresence(false);
     };
     const handlePageHide = () => {
       markActiveStatus(false);
@@ -1224,7 +1257,7 @@ unsubscribeKick = onSnapshot(myDocRef, (docSnapshot: any) => {
     const handlePageShow = () => {
       if (checkKstMidnight()) return;
       markActiveStatus(true);
-      fetchActiveUsers();
+      fetchMasterAndPresence(true);
       resetIdleTimer();
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -1444,17 +1477,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
     window.location.reload();
   };
 
-  useEffect(() => {
-    if (!(isAuthorized && hasUnreadUpdate)) return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
-    };
-  }, [isAuthorized, hasUnreadUpdate]);
+
   
   const [isBoardOpen, setIsBoardOpen] = useState(false); 
   const [isShareModalOpen, setIsShareModalOpen] = useState(false); 
@@ -1514,7 +1537,40 @@ const handleCreatePost = async (e: React.FormEvent) => {
   
   const [paletteDrops, setPaletteDrops] = useState({ red: 0, blue: 0, yellow: 0, green: 0, white: 0, black: 0 });
 
-  const isAnyModalOpen = isUsersModalOpen || isGlossaryModalOpen || isBoardOpen || isShareModalOpen || isExcelModalOpen || !!viewingPost || isCloudModalOpen || !!previewModalImage || !!zoomedImage || memoModal.isOpen || isSnapshotModalOpen || isProcessOpen || isConfiguratorOpen || isPearlGuideOpen;
+  const isAnyModalOpen = isUsersModalOpen || isGlossaryModalOpen || isBoardOpen || isShareModalOpen || isExcelModalOpen || !!viewingPost || isCloudModalOpen || !!previewModalImage || !!zoomedImage || memoModal.isOpen || isSnapshotModalOpen || isProcessOpen || isConfiguratorOpen || isPearlGuideOpen || isToningGuideOpen || isAdminModalOpen || isAdminPwModalOpen || isChatOpen || (isAuthorized && hasUnreadUpdate);
+
+  useEffect(() => {
+    if (!isAnyModalOpen) return;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const prevBody = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      left: document.body.style.left,
+      right: document.body.style.right,
+      width: document.body.style.width,
+      overflow: document.body.style.overflow,
+    };
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.position = prevBody.position;
+      document.body.style.top = prevBody.top;
+      document.body.style.left = prevBody.left;
+      document.body.style.right = prevBody.right;
+      document.body.style.width = prevBody.width;
+      document.body.style.overflow = prevBody.overflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, [isAnyModalOpen]);
 
   const handleWheelClick = (index: number) => { setSelectedWheelIndex(index); };
 
@@ -2248,17 +2304,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
   };
   const handleSaveSnapshot = () => { const newSnapshot = { id: Date.now(), timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }), dateStr: new Date().toLocaleDateString('ko-KR'), base: JSON.parse(JSON.stringify(toners)), pearl: JSON.parse(JSON.stringify(pearlToners)), isThreeCoat: isThreeCoatMode, totalFinal: totalFinalWeight, isCandyCoat: isCandyCoatMode, candyCode, candyAdditive, candyClear, candyHardener, candyThinner, isClearCoat: isClearCoatMode, clearCode, clearWeight, hardenerCode, hardenerWeight, thinnerCode, thinnerWeight, isClearAutoCalc, clearRatioPreset }; setSnapshots(prev => [newSnapshot, ...prev]); alert(`[${newSnapshot.timestamp}] 데이터가 확정 저장되었습니다.`); };
   const restoreSnapshot = (snapshot: any) => { if (window.confirm("복원하시겠습니까?")) { setToners(JSON.parse(JSON.stringify(snapshot.base))); setPearlToners(JSON.parse(JSON.stringify(snapshot.pearl))); setIsThreeCoatMode(snapshot.isThreeCoat || false); setIsCandyCoatMode(snapshot.isCandyCoat || false); setCandyCode(snapshot.candyCode || ""); setCandyAdditive(snapshot.candyAdditive || "2.0"); setCandyClear(snapshot.candyClear || "100.0"); setCandyHardener(snapshot.candyHardener || "36.0"); setCandyThinner(snapshot.candyThinner || "6.0"); setIsClearCoatMode(snapshot.isClearCoat || false); setClearCode(snapshot.clearCode || "8055"); setClearWeight(snapshot.clearWeight || "100.0"); setHardenerCode(snapshot.hardenerCode || "3225"); setHardenerWeight(snapshot.hardenerWeight || "33.3"); setThinnerCode(snapshot.thinnerCode || "9034"); setThinnerWeight(snapshot.thinnerWeight || "13.3"); setIsClearAutoCalc(snapshot.isClearAutoCalc !== undefined ? snapshot.isClearAutoCalc : true); setClearRatioPreset(snapshot.clearRatioPreset || "3:1+10%"); setSelectedSnapshot(null); setIsSnapshotModalOpen(false); } };
-  useEffect(() => {
-    if (!isSnapshotModalOpen) return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
-    };
-  }, [isSnapshotModalOpen]);
+
 
   useEffect(() => {
     if (isSnapshotModalOpen && !selectedSnapshot && snapshots.length > 0) {
@@ -2488,7 +2534,7 @@ const handleCreatePost = async (e: React.FormEvent) => {
               </button>
             )}
             <button onClick={() => setIsUsersModalOpen(true)} className="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-700 shadow transition-colors">
-              👥 접속 인원 <span className="bg-red-500 px-1.5 py-0.5 rounded-full text-[10px]">{authorizedUsers.length}</span>
+              👥 접속 인원 <span className="bg-red-500 px-1.5 py-0.5 rounded-full text-[10px]">{authorizedUsers.filter((u: any) => u.isActive).length}</span>
             </button>
             <button onClick={() => setIsCloudModalOpen(true)} className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-colors">
               ⚡ 기기연동
@@ -3143,7 +3189,14 @@ if (masterKey === "73046640") {
                     <p className="text-xs text-red-800 font-bold mb-1">🔐 실시간 접속 보안 패널 (Admin Only)</p>
                     <p className="text-[11px] text-red-600 leading-relaxed break-keep">이 시스템은 승인된 사용자의 기기 목록을 보여줍니다. 실제 배포 시 Firebase DB와 연동되어 원격 차단 등 실시간 통계가 제공될 예정입니다.</p>
                   </div>
-{authorizedUsers.length === 0 ? (
+<div className="mb-3 flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-sm text-xs font-bold text-slate-700">
+                    <span>전체 누적 인원: <strong className="text-slate-900">{authorizedUsers.length}명</strong></span>
+                    <span className="flex items-center gap-1.5 text-emerald-700">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                      실시간 접속: <strong>{authorizedUsers.filter((u: any) => u.isActive).length}명</strong>
+                    </span>
+                  </div>
+                  {authorizedUsers.length === 0 ? (
     <div className="text-center py-8 text-slate-400 text-sm font-bold">승인된 사용자가 없습니다.</div>
 ) : (
     authorizedUsers.map((user, idx) => {
